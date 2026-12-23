@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=901">
 <meta name="theme-color" content="#1e2523">
-<meta name="description" content="Market of Glory — découvrez notre sélection d'articles et commandez directement sur WhatsApp.">
+<meta name="description" content="Market of Glory — découvrez notre sélection d'articles et commandez directement en ligne.">
 <link rel="icon" type="image/png" href="assets/logo-mark.png">
 <title>Market of Glory | Boutique en ligne</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -132,14 +132,14 @@ footer{background:#15201d;color:#b9c1bd;padding:80px 0 100px;margin-top:110px}
 @media(pointer:coarse) and (max-device-width:600px){.drawer,.toast{zoom:1.8}.add.plus{width:64px;height:64px;font-size:30px}.grid{grid-template-columns:1fr 1fr}.name{font-size:26px}.price{font-size:20px}.col{font-size:15px}.menu{font-size:18px;gap:26px}.chip,.search{font-size:19px}.copy p,.atouts p,.pied p{font-size:19px}.atouts h3{font-size:25px}}
 </style></head><body>
 <header><div class="wrap nav"><a class="brand" href="#"><img src="assets/logo-mark.png" alt="" width="40" height="54"><span>MARKET <em>OF GLORY</em></span></a><nav class="menu"><a href="#">Accueil</a><a href="#boutique">La boutique</a><a href="#engagements">Nos engagements</a></nav><button class="cartbtn" onclick="openCart()">Mon panier <b id="count">0</b></button></div></header>
-<section class="hero"><div class="wrap"><div class="copy"><h1>Le style qui vous distingue.</h1><p>Chaussures, montres, parfums, sacs et mode. Choisissez vos articles et commandez directement sur WhatsApp.</p><a class="primary" href="#boutique">Voir la collection</a></div><div class="vitrine"><a class="arch" href="#boutique" onclick="setCategory('Parfums & Beauté')"><img src="assets/article_018.jpeg" alt=""><span>Parfums</span></a><a class="arch" href="#boutique" onclick="setCategory('Montres')"><img src="assets/article_034.jpeg" alt=""><span>Montres</span></a><a class="arch" href="#boutique" onclick="setCategory('Chaussures')"><img src="assets/article_052.jpeg" alt=""><span>Chaussures</span></a></div></div></section>
+<section class="hero"><div class="wrap"><div class="copy"><h1>Le style qui vous distingue.</h1><p>Chaussures, montres, parfums, sacs et mode. Choisissez vos articles et commandez directement en ligne.</p><a class="primary" href="#boutique">Voir la collection</a></div><div class="vitrine"><a class="arch" href="#boutique" onclick="setCategory('Parfums & Beauté')"><img src="assets/article_018.jpeg" alt=""><span>Parfums</span></a><a class="arch" href="#boutique" onclick="setCategory('Montres')"><img src="assets/article_034.jpeg" alt=""><span>Montres</span></a><a class="arch" href="#boutique" onclick="setCategory('Chaussures')"><img src="assets/article_052.jpeg" alt=""><span>Chaussures</span></a></div></div></section>
 <div class="bar" id="boutique"><div class="wrap"><nav class="filters" id="filters" aria-label="Catégories"></nav><input type="search" class="search" id="search" aria-label="Rechercher" placeholder="Rechercher un article" oninput="renderProducts()"></div></div>
 <main class="wrap"><p class="result" id="resultCount" aria-live="polite"></p><div id="list"></div>
-<div class="atouts" id="engagements"><div><i aria-hidden="true">✧</i><section><h3>Une sélection soignée</h3><p>Découvrez les articles présentés dans notre catalogue.</p></section></div><div><i aria-hidden="true">◇</i><section><h3>Commande personnalisée</h3><p>Votre demande est transmise directement au vendeur pour validation.</p></section></div><div><i aria-hidden="true">◎</i><section><h3>Échange direct</h3><p>Confirmez les prix, disponibilités et modalités de livraison avec le vendeur.</p></section></div></div></main>
-<footer><div class="wrap pied"><div><p class="brand">MARKET <em>OF GLORY</em></p><p>L'élégance au quotidien. Merci de votre visite et à bientôt dans notre boutique.</p></div><div><h4>Commandes &amp; informations</h4><p>Pour toute commande, ajoutez vos articles au panier puis envoyez votre demande via WhatsApp. Le vendeur vous répondra pour confirmer la commande.</p><p><a href="https://wa.me/2250506525857">WhatsApp : +225 05 06 52 58 57</a></p></div><p class="droits">© 2026 Market of Glory. Tous droits réservés.</p></div></footer>
+<div class="atouts" id="engagements"><div><i aria-hidden="true">✧</i><section><h3>Une sélection soignée</h3><p>Découvrez les articles présentés dans notre catalogue.</p></section></div><div><i aria-hidden="true">◇</i><section><h3>Commande personnalisée</h3><p>Votre commande est enregistrée sur le site puis validée par le vendeur.</p></section></div><div><i aria-hidden="true">◎</i><section><h3>Échange direct</h3><p>Confirmez les prix, disponibilités et modalités de livraison avec le vendeur.</p></section></div></div></main>
+<footer><div class="wrap pied"><div><p class="brand">MARKET <em>OF GLORY</em></p><p>L'élégance au quotidien. Merci de votre visite et à bientôt dans notre boutique.</p></div><div><h4>Commandes &amp; informations</h4><p>Pour toute commande, ajoutez vos articles au panier puis validez votre commande sur le site. Le vendeur vous répondra pour confirmer la commande.</p><p><a href="https://wa.me/2250506525857">Service client : +225 05 06 52 58 57</a></p></div><p class="droits">© 2026 Market of Glory. Tous droits réservés.</p></div></footer>
 <div class="overlay" id="overlay" onclick="if(event.target===this)closeCart()"><aside class="drawer" role="dialog" aria-label="Panier"><div class="dhead"><h3>Votre sélection</h3><button class="close" onclick="closeCart()" aria-label="Fermer">×</button></div><div id="cartLines"></div><div class="checkout" id="checkout"><h4>Vos coordonnées</h4>
 <input class="field" id="buyerName" autocomplete="name" aria-label="Nom et prénom" placeholder="Nom et prénom"><input class="field" id="buyerPhone" type="tel" autocomplete="tel" aria-label="Téléphone" placeholder="Numéro de téléphone"><input class="field" id="buyerArea" aria-label="Commune ou quartier" placeholder="Commune / quartier de livraison"><textarea class="field" id="buyerNote" rows="3" aria-label="Précisions" placeholder="Précisions (taille, couleur...)"></textarea>
-<button class="whatsapp" onclick="sendWhatsApp()">Envoyer la demande sur WhatsApp</button><p class="note">La commande est confirmée par le vendeur. Selon votre appareil, les photos sont jointes ou envoyées sous forme de liens.</p></div></aside></div>
+<button class="whatsapp" onclick="sendWhatsApp()">Valider ma commande</button><p class="note">Paiement à la livraison. Le vendeur vous appelle pour confirmer.</p></div></aside></div>
 <dialog id="zoom" onclick="if(event.target===this)this.close()"></dialog><div class="toast" id="toast" role="status"></div>
 <script src="prix.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -174,31 +174,7 @@ function openCart(){updateCart();$('overlay').classList.add('open')}
 function closeCart(){$('overlay').classList.remove('open')}
 addEventListener('keydown',e=>{if(e.key==='Escape')closeCart()});
 function toast(s){const t=$('toast');t.textContent=s;t.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>t.classList.remove('show'),2600)}
-async function sendWhatsApp(){
- if(!Object.keys(cart).length)return;
- const name=document.getElementById('buyerName').value.trim(),phone=document.getElementById('buyerPhone').value.trim(),area=document.getElementById('buyerArea').value.trim(),note=document.getElementById('buyerNote').value.trim();
- if(!name||!phone){toast('Veuillez renseigner votre nom et votre téléphone');return}
- const selected=Object.entries(cart).map(([id,q])=>({p:products.find(x=>x.id==id),q})).filter(x=>x.p);
- const lines=selected.map(({p,q})=>`• ${p.name} — quantité : ${q} — ${prix(p.id)?fcfa(prix(p.id))+' l’unité':'prix à confirmer'}\n  Photo : ${new URL(p.image,window.location.href).href}`).join('\n');
- const msg=`Bonjour Market of Glory, je souhaite passer une commande sous réserve de votre validation.\n\nArticles :\n${lines}\n\n${bilan()}\n\nNom : ${name}\nTéléphone : ${phone}\nCommune / quartier : ${area||'Non précisé'}\nPrécisions : ${note||'Aucune'}\n\nMerci de me confirmer la disponibilité, le prix et les modalités de livraison.`;
- // Mobile browsers that support file sharing can attach the selected product images in the native share sheet.
- try{
-   const files=[];
-   for(const {p,q} of selected){
-     const response=await fetch(p.image);
-     if(!response.ok)throw new Error('Image inaccessible');
-     const blob=await response.blob();
-     const ext=(p.image.split('.').pop()||'jpg').toLowerCase();
-     files.push(new File([blob],`${p.name.replace(/[^a-z0-9-_]/gi,'_')}.${ext}`,{type:blob.type||'image/jpeg'}));
-   }
-   if(files.length && navigator.canShare && navigator.canShare({files}) && navigator.share){
-     await navigator.share({title:'Commande Market of Glory',text:msg,files});
-     return;
-   }
- }catch(err){if(err && err.name==='AbortError')return;}
- // Fallback: direct seller chat with message containing each image's URL. The URL works once the site is hosted publicly.
- const url=`https://wa.me/${SELLER_WHATSAPP}?text=${encodeURIComponent(msg)}`,w=window.open(url,'_blank');if(w)w.opener=null;else location.href=url;
-}
+function sendWhatsApp(){toast('Commande indisponible pour le moment, réessayez.')}
 
 /* Animations */
 const calme=matchMedia('(prefers-reduced-motion: reduce)').matches;

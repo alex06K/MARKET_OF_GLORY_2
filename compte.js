@@ -26,11 +26,16 @@ async function espace(){
 btn.onclick=async()=>{user?await espace():formulaire(false);d.showModal()};
 db.auth.onAuthStateChange((_,s)=>{user=s?.user||null;btn.textContent=user?'Mon compte':'Se connecter';
  if(user){el('buyerName').value||=user.user_metadata.name||'';el('buyerPhone').value||=user.user_metadata.phone||''}});
-db.from('prices').select().then(({data})=>{(data||[]).forEach(r=>tarifs[r.id]=r.price);renderProducts();updateCart()});
-const envoyer=window.sendWhatsApp;
-window.sendWhatsApp=function(){
- const items=Object.entries(cart).map(([id,q])=>({id:+id,name:find(id).name,q,price:prix(id)}));
- if(user&&items.length&&el('buyerName').value.trim()&&el('buyerPhone').value.trim())
-  db.from('orders').insert({items,total:items.reduce((a,i)=>a+i.q*i.price,0),area:el('buyerArea').value,note:el('buyerNote').value}).then(({error})=>error&&console.error(error));
- return envoyer()};
+db.from('products').select().eq('active',true).order('id').then(({data})=>{if(!data?.length)return;
+ let garde={};try{garde=JSON.parse(localStorage.getItem('mog-cart'))||{}}catch(e){}
+ products.splice(0,products.length,...data);data.forEach(p=>{tarifs[p.id]=p.price;if(!order.includes(p.category))order.push(p.category)});
+ cart=garde;renderFilters();renderProducts();updateCart()});
+let envoi=false;
+window.sendWhatsApp=async function(){
+ const [name,phone,area,note]=['buyerName','buyerPhone','buyerArea','buyerNote'].map(i=>el(i).value.trim());
+ if(envoi||!Object.keys(cart).length)return;if(!name||phone.length<8)return toast('Indiquez votre nom et un téléphone valide');
+ envoi=true;const {data,error}=await db.rpc('place_order',{p_items:Object.entries(cart).map(([id,q])=>({id:+id,q})),p_name:name,p_phone:phone,p_area:area,p_note:note});envoi=false;
+ if(error){console.error(error);return toast('Commande non envoyée, réessayez')}
+ cart={};updateCart();closeCart();el('buyerNote').value='';
+ d.innerHTML='<div><h3></h3><p>Le vendeur vous appellera pour la confirmer.</p><button class="go">Fermer</button></div>';d.querySelector('h3').textContent='Merci ! Commande n°'+data+' enregistrée';d.querySelector('button').onclick=()=>d.close();d.showModal()};
 })();
