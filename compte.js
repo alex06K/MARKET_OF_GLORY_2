@@ -20,6 +20,7 @@ async function espace(){
  d.innerHTML='<div><h3></h3><ul></ul></div>';const box=d.firstChild;box.firstChild.textContent='Bonjour '+(p?.name||user.email);
  (o||[]).forEach(c=>{const li=document.createElement('li');li.textContent=`Commande n°${c.id} · ${fcfa(c.total)} · ${c.status}`;box.children[1].append(li)});
  const ajouter=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;box.append(b)};
+ ajouter('Suivre mes commandes',()=>location.href='mes-commandes.html');
  if(p?.role==='admin')ajouter('Espace admin',()=>location.href='admin.html');
  ajouter('Se déconnecter',async()=>{await db.auth.signOut();d.close()});ajouter('Fermer',()=>d.close())
 }
@@ -37,5 +38,5 @@ window.sendWhatsApp=async function(){
  envoi=true;const {data,error}=await db.rpc('place_order',{p_items:Object.entries(cart).map(([id,q])=>({id:+id,q})),p_name:name,p_phone:phone,p_area:area,p_note:note});envoi=false;
  if(error){console.error(error);return toast('Commande non envoyée, réessayez')}
  cart={};updateCart();closeCart();el('buyerNote').value='';
- d.innerHTML='<div><h3></h3><p>Le vendeur vous appellera pour la confirmer.</p><button class="go">Fermer</button></div>';d.querySelector('h3').textContent='Merci ! Commande n°'+data+' enregistrée';d.querySelector('button').onclick=()=>d.close();d.showModal()};
+ d.innerHTML='<div><h3></h3><p>Le vendeur vous appellera pour la confirmer.</p>'+(user?'<a href="mes-commandes.html">Suivre ma commande</a>':'<p>Créez un compte avant votre prochaine commande pour la suivre en ligne.</p>')+'<button class="go">Fermer</button></div>';d.querySelector('h3').textContent='Merci ! Commande n°'+data+' enregistrée';d.querySelector('button').onclick=()=>d.close();d.showModal()};
 })();

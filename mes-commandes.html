@@ -1,0 +1,22 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mes commandes · Market of Glory</title>
+<link rel="icon" href="assets/logo-mark.png"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box;margin:0}body{font:15px/1.6 "DM Sans",system-ui;background:#f5f4ef;color:#1e2523;max-width:760px;margin:auto;padding:20px}h1,h2{font-family:"Playfair Display",serif}a{color:#c4522b}
+.o{background:#fff;border:1px solid #e5e4de;border-radius:18px;padding:22px;margin:18px 0}.top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.steps{display:flex;list-style:none;padding:0;margin:22px 0}.steps li{flex:1;text-align:center;font-size:12px;color:#8a908d;position:relative}.steps li::before{content:"";display:block;width:18px;height:18px;border-radius:50%;background:#ddd;margin:0 auto 8px;position:relative;z-index:1}
+.steps li+li::after{content:"";position:absolute;top:8px;right:50%;width:100%;height:3px;background:#ddd}.steps .ok{color:#1e2523;font-weight:700}.steps .ok::before,.steps .ok::after{background:#e76f44}.steps small{display:block;font-weight:400}
+button{font:inherit;padding:9px 16px;border-radius:10px;border:1px solid #ddd;background:#fff;cursor:pointer;margin:12px 8px 0 0}.annule{color:#b42318;font-weight:700;margin:14px 0}</style></head><body>
+<p><a href="index.html">← Retour à la boutique</a></p><h1>Mes commandes</h1><p id="info">Chargement…</p><div id="liste"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script>
+<script>
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY),$=i=>document.getElementById(i),E=['nouvelle','confirmée','en préparation','en livraison','livrée'],N=['Reçue','Confirmée','Préparation','En livraison','Livrée'];
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),F=n=>Number(n).toLocaleString('fr-FR')+' FCFA',J=d=>new Date(d).toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+let cmd=[];
+async function charger(){const {data:{user}}=await db.auth.getUser();if(!user)return $('info').textContent='Connectez-vous depuis la boutique pour voir vos commandes.';
+ const {data,error}=await db.from('orders').select().eq('user_id',user.id).order('id',{ascending:false});if(error)return $('info').textContent='Impossible de charger vos commandes.';cmd=data;
+ const livre=data.filter(o=>o.status==='livrée');$('info').textContent=data.length?`${data.length} commande(s) · ${livre.length} livrée(s) · ${F(livre.reduce((a,o)=>a+o.total,0))} d’achats livrés`:'Vous n’avez pas encore de commande.';
+ $('liste').innerHTML=data.map(o=>`<article class="o"><div class="top"><h2>Commande n°${o.id}</h2><span>${J(o.created_at)} · <b>${F(o.total)}</b></span></div>${o.status==='annulée'?'<p class="annule">Commande annulée</p>':`<ol class="steps">${E.map((e,i)=>`<li class="${i<=E.indexOf(o.status)?'ok':''}">${N[i]}<small>${o.history?.[e]?J(o.history[e]):''}</small></li>`).join('')}</ol>`}${o.items.map(i=>`<p>${+i.q} × ${esc(i.name)}${i.price?' · '+F(i.q*i.price):' · prix à confirmer'}</p>`).join('')}<button data-re="${o.id}">Commander à nouveau</button>${o.status==='nouvelle'?`<button data-no="${o.id}">Annuler</button>`:''}</article>`).join('')}
+document.onclick=async e=>{const {re,no}=e.target.dataset;
+ if(re){const o=cmd.find(x=>x.id==re);localStorage.setItem('mog-cart',JSON.stringify(Object.fromEntries(o.items.map(i=>[i.id,i.q]))));location.href='index.html'}
+ if(no&&confirm('Annuler cette commande ?')){const {error}=await db.rpc('cancel_order',{p_id:+no});if(error)alert('Annulation impossible : la commande est peut-être déjà confirmée.');charger()}};
+charger();setInterval(charger,30000);
+</script></body></html>
