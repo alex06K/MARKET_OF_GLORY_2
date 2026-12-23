@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8"><meta name="viewport" content="width=1100">
 <meta name="theme-color" content="#1e2523">
 <meta name="description" content="Market of Glory — découvrez notre sélection d'articles et commandez directement sur WhatsApp.">
 <link rel="icon" type="image/png" href="assets/logo-mark.png">
@@ -127,6 +127,9 @@ footer{background:#15201d;color:#b9c1bd;padding:80px 0 100px;margin-top:110px}
 .pied .brand{color:#fff;font-size:34px;line-height:1.2;margin-bottom:22px}.pied h4{color:#fff;font-size:21px;margin-bottom:16px}.pied p{max-width:46ch}.pied h4~p+p{margin-top:14px}.pied a:hover{color:#e76f44}
 .pied .droits{justify-self:end;font-size:16px}
 @media(max-width:900px){.atouts,.pied{grid-template-columns:1fr;gap:32px}.atouts{padding:32px 24px;margin-top:56px}footer{padding:48px 0;margin-top:64px}.pied .droits{justify-self:start;font-size:14px}}
+
+/* Téléphone en mode ordinateur : panier et messages agrandis */
+@media(pointer:coarse) and (max-device-width:600px){.drawer,.toast{zoom:2.2}.add.plus{width:68px;height:68px;font-size:32px}}
 </style></head><body>
 <header><div class="wrap nav"><a class="brand" href="#"><img src="assets/logo-mark.png" alt="" width="40" height="54"><span>MARKET <em>OF GLORY</em></span></a><nav class="menu"><a href="#">Accueil</a><a href="#boutique">La boutique</a><a href="#engagements">Nos engagements</a></nav><button class="cartbtn" onclick="openCart()">Mon panier <b id="count">0</b></button></div></header>
 <section class="hero"><div class="wrap"><div class="copy"><h1>Le style qui vous distingue.</h1><p>Chaussures, montres, parfums, sacs et mode. Choisissez vos articles et commandez directement sur WhatsApp.</p><a class="primary" href="#boutique">Voir la collection</a></div><div class="vitrine"><a class="arch" href="#boutique" onclick="setCategory('Parfums & Beauté')"><img src="assets/article_018.jpeg" alt=""><span>Parfums</span></a><a class="arch" href="#boutique" onclick="setCategory('Montres')"><img src="assets/article_034.jpeg" alt=""><span>Montres</span></a><a class="arch" href="#boutique" onclick="setCategory('Chaussures')"><img src="assets/article_052.jpeg" alt=""><span>Chaussures</span></a></div></div></section>
