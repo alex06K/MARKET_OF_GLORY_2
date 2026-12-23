@@ -1,7 +1,9 @@
 // Comptes clients. Sans configuration, la boutique fonctionne comme avant.
 (()=>{
 if(!SUPABASE_URL||!window.supabase)return;
-const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);let user=null;
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);let user=null,catalogue=[],perso=0;
+window.ancien={};
+function remises(){if(!catalogue.length)return;catalogue.forEach(p=>{const r=Math.max(p.discount||0,perso);tarifs[p.id]=Math.round(p.price*(100-r)/100);window.ancien[p.id]=r&&p.price?p.price:0});renderProducts();updateCart()}
 const btn=document.createElement('button');btn.className='cartbtn';btn.textContent='Se connecter';
 const panier=document.querySelector('.cartbtn'),zone=document.createElement('div');zone.className='actions';panier.before(zone);zone.append(btn,panier);
 const d=document.createElement('dialog');d.id='compte';document.body.append(d);
@@ -25,12 +27,13 @@ async function espace(){
  ajouter('Se déconnecter',async()=>{await db.auth.signOut();d.close()});ajouter('Fermer',()=>d.close())
 }
 btn.onclick=async()=>{user?await espace():formulaire(false);d.showModal()};
-db.auth.onAuthStateChange((_,s)=>{user=s?.user||null;btn.textContent=user?'Mon compte':'Se connecter';
+db.auth.onAuthStateChange((_,s)=>{user=s?.user||null;
+ setTimeout(async()=>{perso=user?(await db.from('client_discounts').select().eq('user_id',user.id).maybeSingle()).data?.percent||0:0;remises()});btn.textContent=user?'Mon compte':'Se connecter';
  if(user){el('buyerName').value||=user.user_metadata.name||'';el('buyerPhone').value||=user.user_metadata.phone||''}});
 db.from('products').select().eq('active',true).order('id').then(({data})=>{if(!data?.length)return;
  let garde={};try{garde=JSON.parse(localStorage.getItem('mog-cart'))||{}}catch(e){}
- products.splice(0,products.length,...data);data.forEach(p=>{tarifs[p.id]=p.price;if(!order.includes(p.category))order.push(p.category)});
- cart=garde;renderFilters();renderProducts();updateCart()});
+ products.splice(0,products.length,...data);catalogue=data;data.forEach(p=>{if(!order.includes(p.category))order.push(p.category)});
+ cart=garde;renderFilters();remises()});
 let envoi=false;
 window.sendWhatsApp=async function(){
  const [name,phone,area,note]=['buyerName','buyerPhone','buyerArea','buyerNote'].map(i=>el(i).value.trim());

@@ -151,7 +151,7 @@ const order=["Chaussures","Montres","Parfums & Beauté","Sacs","Mode","Télépho
 let active="Tout",cart={},limit={},timer;
 try{cart=JSON.parse(localStorage.getItem('mog-cart'))||{}}catch(e){}
 const find=id=>products.find(p=>p.id==id),norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-const tarifs=typeof PRIX==='object'?PRIX:{},fcfa=n=>n.toLocaleString('fr-FR')+' FCFA',prix=id=>Number(tarifs[id])||0,label=id=>prix(id)?fcfa(prix(id)):'Prix sur demande';
+const tarifs=typeof PRIX==='object'?PRIX:{},fcfa=n=>n.toLocaleString('fr-FR')+' FCFA',prix=id=>Number(tarifs[id])||0,label=id=>prix(id)?(window.ancien?.[id]?'<s style="opacity:.55">'+fcfa(window.ancien[id])+'</s> ':'')+fcfa(prix(id)):'Prix sur demande';
 const bilan=()=>{const e=Object.entries(cart),t=e.reduce((a,[id,q])=>a+prix(id)*q,0),manque=e.some(([id])=>!prix(id));return !t?'Total : à confirmer':(manque?'Total partiel (hors articles sur demande) : ':'Total articles : ')+fcfa(t)};
 function setCategory(c){active=c;renderFilters();renderProducts()}
 function renderFilters(){$('filters').innerHTML=["Tout",...order].map(c=>`<button class="chip ${active===c?'active':''}" aria-pressed="${active===c}" onclick="setCategory('${c}');$('boutique').scrollIntoView()">${c}</button>`).join('')}
