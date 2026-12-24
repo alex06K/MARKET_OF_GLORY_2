@@ -51,5 +51,5 @@ $('f').onsubmit=async e=>{e.preventDefault();const v=Object.fromEntries(new Form
  if(error){$('ok').disabled=false;$('msg').textContent=error.code==='23505'?'Cet identifiant de transaction a déjà été utilisé.':/stock insuffisant/.test(error.message)?'Le stock vient de changer. Actualisez la page pour voir les quantités disponibles.':/3 commandes/.test(error.message)?'Vous avez déjà 3 commandes en attente de traitement.':'Commande non envoyée. Vérifiez vos informations puis réessayez.';return scrollTo(0,0)}
  localStorage.removeItem('mog-cart');$('f').hidden=true;$('msg').textContent='';const m=$('merci');m.hidden=false;m.querySelector('h2').textContent=(v.payment==='wave'?'Commande '+data+' reçue : paiement en vérification':'Merci ! Commande '+data+' enregistrée');
  m.querySelector('p').textContent=v.payment==='wave'?'Elle ne sera confirmée qu’après vérification de votre paiement Wave.':'Le vendeur vous appellera. Vous paierez à la livraison.';scrollTo(0,0)};
-</script><script src="moderne.js"></script>
+</script><script src="moderne.js"></script><script src="verre.js"></script>
 </body></html>
