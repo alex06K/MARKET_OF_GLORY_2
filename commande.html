@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Commander · Market of Glory</title>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=980"><title>Commander · Market of Glory</title>
 <link rel="icon" href="assets/logo-mark.png"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
 <style>*{box-sizing:border-box;margin:0}[hidden]{display:none!important}body{font:15px/1.6 "DM Sans",system-ui;background:#f5f4ef;color:#1e2523;max-width:1000px;margin:auto;padding:24px 16px}h1,h2{font-family:"Playfair Display",serif}a{color:#c4522b}
 form{display:grid;grid-template-columns:1.4fr 1fr;gap:20px;align-items:start;margin-top:20px}.box{background:#fff;border:1px solid #e5e4de;border-radius:20px;padding:24px;display:grid;gap:12px;margin-bottom:20px}
@@ -7,6 +7,14 @@ label{display:grid;gap:4px;font-weight:500}input,select,textarea{font:inherit;pa
 .l{display:flex;gap:12px;align-items:center}.l img{width:56px;height:56px;object-fit:cover;border-radius:10px}.l b{margin-left:auto;white-space:nowrap}.total{font-size:22px;border-top:1px solid #eee;padding-top:12px}
 button{font:700 16px "DM Sans";padding:16px;border:0;border-radius:14px;background:#e76f44;color:#fff;cursor:pointer}button:disabled{opacity:.5}#wave{background:#eaf7fd;border-radius:14px;padding:16px;display:grid;gap:10px}
 @media(max-width:760px){form{grid-template-columns:1fr}}@media(max-width:760px){form>*{min-width:0}.box{padding:16px}input,select,textarea{font-size:16px}.l b{font-size:13px}}
+
+/* Boutons affinés */
+[hidden]{display:none!important}
+button,.primary{font-size:14px!important;letter-spacing:.01em}
+.cartbtn{padding:10px 18px!important;border-radius:99px!important;border:1px solid #1e2523!important}
+.primary{padding:12px 26px!important;border-radius:99px!important}.go{border-radius:99px!important;box-shadow:0 6px 16px #e76f4433}
+.chip{padding:8px 16px!important}.add.plus{width:42px!important;height:42px!important;border-radius:50%!important;font-size:20px!important}
+@media(max-device-width:600px){dialog,.drawer,.toast{zoom:1.45}.fiche{zoom:.93}}
 </style></head><body>
 <p><a href="index.html">← Continuer mes achats</a></p><h1>Finaliser ma commande</h1><p id="msg" role="alert"></p>
 <form id="f" hidden><div>

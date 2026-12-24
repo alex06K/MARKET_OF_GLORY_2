@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mon compte · Market of Glory</title>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=980"><title>Mon compte · Market of Glory</title>
 <link rel="icon" href="assets/logo-mark.png"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
 <style>*{box-sizing:border-box;margin:0}body{font:15px/1.6 "DM Sans",system-ui;background:#f5f4ef;color:#1e2523;min-height:100vh}[hidden]{display:none!important}a{text-decoration:none}h1,h2{font-family:"Playfair Display",serif}a{color:#c4522b}
 .o{background:#fff;border:1px solid #e5e4de;border-radius:18px;padding:22px;margin:18px 0}.top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
@@ -11,6 +11,14 @@ main{padding:0 16px 60px;margin-top:-44px}nav{display:flex;gap:6px;background:#f
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}.stats .o{margin:18px 0 0}.stats b{display:block;font-size:26px}
 form{display:grid;gap:12px}input{font:inherit;padding:13px;border-radius:12px;border:1px solid #ddd;width:100%}input:focus{outline:2px solid #e76f44}.go{background:#e76f44;border-color:#e76f44;color:#fff;margin:0}section{animation:in .4s}@keyframes in{from{opacity:0;translate:0 12px}}
 body{overflow-wrap:anywhere}@media(max-width:600px){input{font-size:16px}nav button{flex:none}.steps li{font-size:10px}.o{padding:16px}h1{font-size:24px}}
+
+/* Boutons affinés */
+[hidden]{display:none!important}
+button,.primary{font-size:14px!important;letter-spacing:.01em}
+.cartbtn{padding:10px 18px!important;border-radius:99px!important;border:1px solid #1e2523!important}
+.primary{padding:12px 26px!important;border-radius:99px!important}.go{border-radius:99px!important;box-shadow:0 6px 16px #e76f4433}
+.chip{padding:8px 16px!important}.add.plus{width:42px!important;height:42px!important;border-radius:50%!important;font-size:20px!important}
+@media(max-device-width:600px){dialog,.drawer,.toast{zoom:1.45}.fiche{zoom:.93}}
 </style></head><body>
 <div class="hero"><div><a href="index.html">← Retour à la boutique</a><div class="id"><div class="av" id="av">?</div><div><h1 id="nom">Mon compte</h1><p id="mail"></p></div></div></div></div>
 <main><nav id="nav" hidden><button data-t="apercu">Aperçu</button><button data-t="commandes">Mes commandes</button><button data-t="profil">Profil</button><button data-t="securite">Sécurité</button><button id="out">Déconnexion</button></nav><p id="msg" role="status" class="o" hidden></p>

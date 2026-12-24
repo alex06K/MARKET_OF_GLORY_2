@@ -5,7 +5,8 @@ const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);let user=null,catalogu
 window.ancien={};
 function remises(){if(!catalogue.length)return;catalogue.forEach(p=>{const r=Math.max(p.discount||0,perso);tarifs[p.id]=Math.round(p.price*(100-r)/100);window.ancien[p.id]=r&&p.price?p.price:0});renderProducts();updateCart()}
 const btn=document.createElement('button');btn.className='cartbtn';btn.textContent='Se connecter';
-const panier=document.querySelector('.cartbtn'),zone=document.createElement('div');zone.className='actions';panier.before(zone);zone.append(btn,panier);
+const panier=document.querySelector('.cartbtn'),zone=document.createElement('div');zone.className='actions';panier.before(zone);zone.append(btn,panier);panier.hidden=true;
+const ajoutPanier=window.add;window.add=function(id){if(user)return ajoutPanier(id);if($('zoom').open)$('zoom').close();formulaire(false);d.querySelector('h3').textContent='Connectez-vous pour commander';d.showModal()};
 const d=document.createElement('dialog');d.id='compte';document.body.append(d);
 document.head.insertAdjacentHTML('beforeend',`<style>.actions{display:flex;gap:10px}#compte{margin:auto;width:min(420px,92vw);padding:28px;border:0;border-radius:20px}#compte form,#compte>div{display:flex;flex-direction:column;gap:12px}#compte input,#compte button{font:inherit;padding:13px;border-radius:12px;border:1px solid #ddd;cursor:pointer}#compte .go{background:#e76f44;color:#fff;border:0}#compte{max-height:92dvh;overflow:auto}#compte input{font-size:16px}</style>`);
 const el=id=>document.getElementById(id);
@@ -31,7 +32,7 @@ async function espace(){
 }
 btn.onclick=()=>{if(user)return location.href='compte.html';formulaire(false);d.showModal()};
 db.auth.onAuthStateChange((_,s)=>{user=s?.user||null;
- setTimeout(async()=>{perso=user?(await db.from('client_discounts').select().eq('user_id',user.id).maybeSingle()).data?.percent||0:0;remises()});btn.textContent=user?'Mon compte':'Se connecter';
+ setTimeout(async()=>{perso=user?(await db.from('client_discounts').select().eq('user_id',user.id).maybeSingle()).data?.percent||0:0;remises()});btn.textContent=user?'Mon compte':'Se connecter';panier.hidden=!user;if(!user)closeCart();
  if(user){el('buyerName').value||=user.user_metadata.name||'';el('buyerPhone').value||=user.user_metadata.phone||''}});
 db.from('products').select().eq('active',true).order('id').then(({data})=>{if(!data?.length)return;
  let garde={};try{garde=JSON.parse(localStorage.getItem('mog-cart'))||{}}catch(e){}
