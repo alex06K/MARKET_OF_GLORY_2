@@ -30,7 +30,7 @@ db.auth.onAuthStateChange(e=>{if(e==='PASSWORD_RECOVERY')setTimeout(nouveau)});
 async function demarrer(){const {data:{user}}=await db.auth.getUser();moi=user;
  if(!user){onglet('commandes');$('info').textContent=location.hash.includes('error')?'Ce lien a expiré. Demandez-en un nouveau depuis la boutique.':'Connectez-vous depuis la boutique pour accéder à votre compte.';return}
  $('nav').hidden=false;const {data:p}=await db.from('profiles').select().eq('id',user.id).single(),n=p?.name||user.email;
- if(p?.role==='admin'){const l=document.createElement('button');l.textContent='Espace admin →';l.style.color='#c4522b';l.onclick=()=>location.href='admin.html';$('out').before(l)}
+ if(p?.role==='admin'){const l=document.createElement('button');l.textContent='Espace admin';l.onclick=()=>location.href='admin.html';$('out').before(l)}
  $('nom').textContent=n;$('av').textContent=n[0].toUpperCase();$('mail').textContent=user.email;const f=$('profil').elements;f.name.value=p?.name||'';f.phone.value=p?.phone||'';
  await charger();if(recup)nouveau();else onglet('apercu');setInterval(charger,30000)}
 function apercu(){const l=cmd.filter(o=>o.status==='livrée'),c=cmd.filter(o=>!['livrée','annulée'].includes(o.status));

@@ -12,9 +12,15 @@ main{padding:32px;min-width:0}header{display:flex;gap:12px;flex-wrap:wrap;justif
 dialog{margin:auto;border:0;border-radius:18px;padding:26px;width:min(520px,94vw)}dialog form{display:grid;gap:10px}::backdrop{background:#0008}
 @media(max-width:760px){#app{grid-template-columns:1fr}aside{flex-direction:row;flex-wrap:wrap}.logo{width:100%;margin:0}main{padding:16px}}
 .graphe{margin-bottom:20px}.graphe>div{overflow-x:auto}.graphe svg{width:100%;min-width:620px;height:auto;margin-top:8px}.graphe text{font-size:12px;fill:#6b716e}.graphe circle:hover{r:8px}#vue>h2{margin:24px 0 12px}
+
+/* Même présentation que l'espace client */
+#app{display:block;background:linear-gradient(#1e2523,#1e2523) top/100% 190px no-repeat}
+aside{background:none;display:block;max-width:1100px;margin:auto;padding:28px 16px 0}.logo{margin:0 0 4px;font-size:30px}.sous{color:#b9c1bd;margin-bottom:34px}
+aside nav{display:flex;gap:6px;background:#fff;padding:8px;border-radius:18px;box-shadow:0 12px 30px #15201d1f;overflow-x:auto}aside nav button{flex:1;white-space:nowrap;color:#1e2523;text-align:center;padding:12px 16px}aside nav button.on,aside nav button:hover{background:#1e2523;color:#fff}
+main{max-width:1100px;margin:auto;padding:28px 16px 60px}.card,.box{border-radius:20px}
 </style></head><body>
 <form id="login"><h2>Espace admin</h2><input id="email" type="email" placeholder="E-mail" required><input id="pass" type="password" placeholder="Mot de passe" required><button class="go">Se connecter</button><p id="err"></p></form>
-<div id="app" hidden><aside><div class="logo">MARKET <em>OF GLORY</em></div><button data-v="accueil">Tableau de bord</button><button data-v="commandes">Commandes</button><button data-v="produits">Produits</button><button data-v="clients">Clients</button><button data-v="stats">Statistiques</button><button onclick="location.href='index.html'">Voir la boutique</button><button id="out">Déconnexion</button></aside>
+<div id="app" hidden><aside><div class="logo">MARKET <em>OF GLORY</em></div><p class="sous">Espace administrateur</p><nav><button data-v="accueil">Tableau de bord</button><button data-v="commandes">Commandes</button><button data-v="produits">Produits</button><button data-v="clients">Clients</button><button data-v="stats">Statistiques</button><button onclick="location.href='index.html'">Voir la boutique</button><button id="out">Déconnexion</button></nav></aside>
 <main><header><h1 id="titre"></h1><div id="outils"></div></header><p id="msg" role="status"></p><div id="vue"></div></main></div><dialog id="dlg"></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script>
 <script>
