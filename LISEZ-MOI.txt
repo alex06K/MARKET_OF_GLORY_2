@@ -5,3 +5,9 @@ Design inspiré de l'univers des maisons de luxe (esthétique éditoriale, sans 
 Fonctions existantes conservées : catégories, recherche, panier, formulaire client, commande WhatsApp avec texte et liens image. WhatsApp vendeur : +225 05 06 52 58 57.
 
 Déploiement avec GitHub Desktop : remplacer les fichiers du dépôt local avec le contenu de cette archive, Commit puis Push origin.
+
+
+TAILLES ET COULEURS — MISE EN LIGNE (dans cet ordre)
+1. Supabase > SQL Editor : vérifiez que stock.sql a déjà été exécuté, puis exécutez tailles.sql UNE fois.
+2. Publiez les fichiers avec GitHub Desktop (Commit puis Push origin).
+3. Admin > Produits > Modifier : saisissez les tailles et/ou couleurs, puis la quantité de chaque choix.

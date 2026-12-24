@@ -111,7 +111,7 @@ db.auth.onAuthStateChange((_,s)=>{user=s?.user||null;
 db.from('products').select().eq('active',true).order('id').then(({data})=>{if(!data?.length)return;
  let garde={};try{garde=JSON.parse(localStorage.getItem('mog-cart'))||{}}catch(e){}
  products.splice(0,products.length,...data);catalogue=data;data.forEach(p=>{if(!order.includes(p.category))order.push(p.category)});
- cart=garde;renderFilters();remises()});
+ window.charge=true;cart=garde;renderFilters();remises()});
 document.head.insertAdjacentHTML('beforeend','<style>.checkout h4,.checkout .field,.checkout input,.checkout textarea,.checkout .note{display:none!important}</style>');
 document.querySelector('.checkout .whatsapp').textContent='Passer la commande';
 window.sendWhatsApp=()=>{if(!Object.keys(cart).length)return;if(user)return location.href='commande.html';

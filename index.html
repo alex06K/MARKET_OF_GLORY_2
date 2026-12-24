@@ -167,6 +167,13 @@ header .wrap .menu{font-size:29px}header .wrap .menu a{padding:18px 4px}}
 .stock{font-size:13px;font-weight:700;color:#2f7a4f;margin:-10px 0 14px}.stock.peu{color:#b4461f}.stock.zero{color:#b42318}dialog .stock{margin:0}
 .card.epuise .media img{filter:grayscale(1);opacity:.5}.add:disabled{opacity:.4;cursor:not-allowed}
 @media(max-width:560px){.stock{font-size:11px;margin:-4px 0 8px}}
+
+/* Pastilles en verre : taille et couleur */
+.choix{display:grid;gap:6px;margin:8px 0}.axe{display:flex;flex-wrap:wrap;gap:6px}.opt{font-size:13px;color:var(--mute)}
+.pastille{min-width:38px;padding:5px 11px;font-size:13px!important;font-weight:700;border-radius:99px;border:1px solid #1e252326!important;background:linear-gradient(135deg,#ffffffcc,#ffffff66);box-shadow:inset 0 1px 1px #fff,0 3px 10px #1e252314;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.pastille.on{background:#1e2523;color:#fff;border-color:#1e2523!important}
+.pastille.barre-off{opacity:.45;text-decoration:line-through}.pastille:disabled{cursor:not-allowed}
+.alerte{display:none;font-size:13px;font-weight:700;color:#b42318}.choix.manque .alerte{display:block}
 </style></head><body>
 <header><div class="wrap nav"><a class="brand" href="#"><img src="assets/logo-mark.png" alt="" width="40" height="54"><span>MARKET <em>OF GLORY</em></span></a><nav class="menu"><a href="#">Accueil</a><a href="#boutique">La boutique</a><a href="#engagements">Nos engagements</a></nav><button class="cartbtn panier" onclick="openCart()" aria-label="Mon panier" title="Mon panier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h18l-1.8 9.2a2 2 0 0 1-2 1.8H6.8a2 2 0 0 1-2-1.8L3 9Z"/><path d="m8 9 3-5M16 9l-3-5M9 13v3M12 13v3M15 13v3"/></svg><b id="count">0</b></button></div></header>
 <section class="hero"><div class="wrap"><div class="copy"><h1>Le style qui vous distingue.</h1><p>Chaussures, montres, parfums, sacs et mode. Choisissez vos articles et commandez directement en ligne.</p><a class="primary" href="#boutique">Voir la collection</a></div><div class="vitrine"><a class="arch" href="#boutique" onclick="setCategory('Parfums & Beauté')"><img src="assets/article_018.jpeg" alt=""><span>Parfums</span></a><a class="arch" href="#boutique" onclick="setCategory('Montres')"><img src="assets/article_034.jpeg" alt=""><span>Montres</span></a><a class="arch" href="#boutique" onclick="setCategory('Chaussures')"><img src="assets/article_052.jpeg" alt=""><span>Chaussures</span></a></div></div></section>
@@ -175,7 +182,7 @@ header .wrap .menu{font-size:29px}header .wrap .menu a{padding:18px 4px}}
 <div class="atouts" id="engagements"><div><i aria-hidden="true">✧</i><section><h3>Une sélection soignée</h3><p>Découvrez les articles présentés dans notre catalogue.</p></section></div><div><i aria-hidden="true">◇</i><section><h3>Commande personnalisée</h3><p>Votre commande est enregistrée sur le site puis validée par le vendeur.</p></section></div><div><i aria-hidden="true">◎</i><section><h3>Échange direct</h3><p>Confirmez les prix, disponibilités et modalités de livraison avec le vendeur.</p></section></div></div></main>
 <footer><div class="wrap pied"><div><p class="brand">MARKET <em>OF GLORY</em></p><p>L'élégance au quotidien. Merci de votre visite et à bientôt dans notre boutique.</p></div><div><h4>Commandes &amp; informations</h4><p>Pour toute commande, ajoutez vos articles au panier puis validez votre commande sur le site. Le vendeur vous répondra pour confirmer la commande.</p><p><a href="https://wa.me/2250708466379">Service client : +225 07 08 46 63 79</a></p></div><p class="droits">© 2026 Market of Glory. Tous droits réservés.</p></div></footer>
 <div class="overlay" id="overlay" onclick="if(event.target===this)closeCart()"><aside class="drawer" role="dialog" aria-label="Panier"><div class="dhead"><h3>Votre sélection</h3><button class="close" onclick="closeCart()" aria-label="Fermer">×</button></div><div id="cartLines"></div><div class="checkout" id="checkout"><h4>Vos coordonnées</h4>
-<input class="field" id="buyerName" autocomplete="name" aria-label="Nom et prénom" placeholder="Nom et prénom"><input class="field" id="buyerPhone" type="tel" autocomplete="tel" aria-label="Téléphone" placeholder="Numéro de téléphone"><input class="field" id="buyerArea" aria-label="Commune ou quartier" placeholder="Commune / quartier de livraison"><textarea class="field" id="buyerNote" rows="3" aria-label="Précisions" placeholder="Précisions (taille, couleur...)"></textarea>
+<input class="field" id="buyerName" autocomplete="name" aria-label="Nom et prénom" placeholder="Nom et prénom"><input class="field" id="buyerPhone" type="tel" autocomplete="tel" aria-label="Téléphone" placeholder="Numéro de téléphone"><input class="field" id="buyerArea" aria-label="Commune ou quartier" placeholder="Commune / quartier de livraison"><textarea class="field" id="buyerNote" rows="3" aria-label="Précisions" placeholder="Précisions (horaire, repère…)"></textarea>
 <button class="whatsapp" onclick="sendWhatsApp()">Valider ma commande</button><p class="note">Paiement à la livraison. Le vendeur vous appelle pour confirmer.</p></div></aside></div>
 <dialog id="zoom" onclick="if(event.target===this)this.close()"></dialog><div class="toast" id="toast" role="status"></div>
 <script src="prix.js"></script>
@@ -187,28 +194,54 @@ const SELLER_WHATSAPP="2250708466379";
 const order=["Chaussures","Montres","Parfums & Beauté","Sacs","Mode","Téléphones"],$=i=>document.getElementById(i);
 let active="Tout",cart={},limit={},timer;
 try{cart=JSON.parse(localStorage.getItem('mog-cart'))||{}}catch(e){}
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+/* Tailles et couleurs : une ligne du panier est « id » ou « id|taille|couleur » */
+const sel={},AXES=['taille','couleur'],NOMS={taille:'la taille',couleur:'la couleur'};
+const lire=k=>{const [id,taille='',couleur='']=String(k).split('|');return {id:+id,taille,couleur}};
+const variante=(p,t,c)=>p?.variants?.find(v=>(v.taille||'')===t&&(v.couleur||'')===c);
+const options=(p,a)=>[...new Set((p.variants||[]).map(v=>v[a]).filter(Boolean))];
+const libelle=i=>[i.taille&&'Taille '+i.taille,i.couleur].filter(Boolean).join(' · ');
+function selection(p){const s=sel[p.id]||={};AXES.forEach(a=>{const o=options(p,a);if(o.length===1)s[a]=o[0];else if(!o.includes(s[a]))delete s[a]});return s}
+function choix(id){const p=find(id);if(!p.variants)return String(id);const s=selection(p);
+ return variante(p,s.taille||'',s.couleur||'')?[id,s.taille||'',s.couleur||''].join('|'):null}
+function pastilles(p){if(!p.variants)return'';const s=selection(p),manque=AXES.filter(a=>options(p,a).length&&!s[a]);
+ return `<div class="choix">${AXES.map(a=>{const o=options(p,a),autre=a==='taille'?'couleur':'taille';if(!o.length)return'';
+  return `<div class="axe" role="group" aria-label="${a}">${o.map(v=>{const l=p.variants.filter(x=>x[a]===v),vide=l.every(x=>x.stock===0),pris=s[autre]&&!l.some(x=>x[autre]===s[autre]&&x.stock!==0);
+   return `<button type="button" class="pastille ${s[a]===v?'on':''} ${vide||pris?'barre-off':''}" data-id="${p.id}" data-a="${a}" data-v="${esc(v)}" aria-pressed="${s[a]===v}" ${vide?'disabled':''} onclick="choisir(this)">${esc(v)}</button>`}).join('')}</div>`}).join('')}
+  <p class="alerte" role="alert">Choisissez ${manque.map(a=>NOMS[a]).join(' et ')||'une autre option'}</p></div>`}
+const etat=p=>{const k=choix(p.id),v=k&&p.variants?variante(p,lire(k).taille,lire(k).couleur):null;return dispo(v?{stock:v.stock}:p)+pastilles(p)};
+function choisir(b){const {id,a,v}=b.dataset,p=find(id),s=selection(p),autre=a==='taille'?'couleur':'taille';
+ if(s[a]===v)delete s[a];else{s[a]=v;if(s[autre]&&!p.variants.some(x=>x[a]===v&&x[autre]===s[autre]&&x.stock!==0))delete s[autre]}
+ document.querySelectorAll(`[data-p="${id}"]`).forEach(e=>e.innerHTML=etat(p))}
 const find=id=>products.find(p=>p.id==id),norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const tarifs=typeof PRIX==='object'?PRIX:{},fcfa=n=>n.toLocaleString('fr-FR')+' FCFA',prix=id=>Number(tarifs[id])||0,label=id=>prix(id)?(window.ancien?.[id]?'<s style="opacity:.55">'+fcfa(window.ancien[id])+'</s> ':'')+fcfa(prix(id)):'Prix sur demande';
-const bilan=()=>{const e=Object.entries(cart),t=e.reduce((a,[id,q])=>a+prix(id)*q,0),manque=e.some(([id])=>!prix(id));return !t?'Total : à confirmer':(manque?'Total partiel (hors articles sur demande) : ':'Total articles : ')+fcfa(t)};
+const bilan=()=>{const e=Object.entries(cart),t=e.reduce((a,[k,q])=>a+prix(lire(k).id)*q,0),manque=e.some(([k])=>!prix(lire(k).id));return !t?'Total : à confirmer':(manque?'Total partiel (hors articles sur demande) : ':'Total articles : ')+fcfa(t)};
 function setCategory(c){active=c;renderFilters();renderProducts()}
 function renderFilters(){$('filters').innerHTML=["Tout",...order].map(c=>`<button class="chip ${active===c?'active':''}" aria-pressed="${active===c}" onclick="setCategory('${c}');$('boutique').scrollIntoView()">${c}</button>`).join('')}
-const reste=p=>p?.stock??Infinity,plein=id=>(cart[id]||0)>=reste(find(id));
+const reste=k=>{const {id,taille,couleur}=lire(k),p=find(id);return (p?.variants?variante(p,taille,couleur)?.stock:p?.stock)??Infinity},plein=k=>(cart[k]||0)>=reste(k);
+const epuise=p=>p.stock!=null&&p.stock<1,dans=id=>Object.entries(cart).reduce((a,[k,q])=>a+(lire(k).id==id?q:0),0);
 const dispo=p=>p.stock==null?'':p.stock<1?'<p class="stock zero">Rupture de stock</p>':`<p class="stock ${p.stock<=3?'peu':''}">${p.stock<=3?'Plus que '+p.stock:p.stock} en stock</p>`;
-const card=p=>`<article class="card ${reste(p)<1?'epuise':''}"><button class="media" onclick="zoom(${p.id})" aria-label="Agrandir ${p.name}"><img loading="lazy" src="${p.image}" alt="${p.name}"></button><div class="info"><p class="col">${p.category}</p><h3 class="name">${p.name}</h3>${dispo(p)}<div class="row"><span class="price">${label(p.id)}</span><button class="add plus ${cart[p.id]?'in':''}" data-id="${p.id}" onclick="add(${p.id})" ${reste(p)<1?'disabled':''} aria-label="Ajouter ${p.name} au panier">${cart[p.id]||'+'}</button></div></div></article>`;
+const card=p=>`<article class="card ${epuise(p)?'epuise':''}"><button class="media" onclick="zoom(${p.id})" aria-label="Agrandir ${p.name}"><img loading="lazy" src="${p.image}" alt="${p.name}"></button><div class="info"><p class="col">${p.category}</p><h3 class="name">${p.name}</h3><div data-p="${p.id}">${etat(p)}</div><div class="row"><span class="price">${label(p.id)}</span><button class="add plus ${dans(p.id)?'in':''}" data-id="${p.id}" onclick="add(${p.id})" ${epuise(p)?'disabled':''} aria-label="Ajouter ${p.name} au panier">${dans(p.id)||'+'}</button></div></div></article>`;
 function renderProducts(){const q=norm($('search').value.trim());let total=0;
  const html=order.filter(c=>active==="Tout"||c===active).map(c=>{const all=products.filter(p=>p.category===c&&norm(p.name+' '+p.category).includes(q));if(!all.length)return'';total+=all.length;
  const n=limit[c]||(active==="Tout"&&!q?8:24);
  return `<section><div class="head"><h2>${c}</h2><span>${all.length} article${all.length>1?'s':''}</span></div><div class="grid">${all.slice(0,n).map(card).join('')}</div>${all.length>n?`<button class="more" onclick="limit['${c}']=${n+24};renderProducts()">Voir plus de ${c.toLowerCase()} (${all.length-n})</button>`:''}</section>`}).join('');
  $('list').innerHTML=html||'<p class="empty">Aucun article trouvé. Essayez un autre mot ou choisissez « Tout ».</p>';
  $('resultCount').textContent=total+' article'+(total>1?'s':'')}
-function add(id){if(plein(id))return toast('Vous avez pris tout le stock disponible');cart[id]=(cart[id]||0)+1;updateCart();toast('Article ajouté à votre panier')}
+function add(id){const k=choix(id);
+ if(!k){document.querySelectorAll(`[data-p="${id}"] .choix`).forEach(e=>e.classList.add('manque'));return}
+ if(plein(k))return toast('Vous avez pris tout le stock disponible');cart[k]=(cart[k]||0)+1;updateCart();toast('Article ajouté à votre panier')}
 function qty(id,n){if(n>0&&plein(id))return toast('Vous avez pris tout le stock disponible');cart[id]=(cart[id]||0)+n;if(cart[id]<=0)delete cart[id];updateCart()}
-function updateCart(){for(const id in cart){if(!find(id)){delete cart[id];continue}cart[id]=Math.min(cart[id],reste(find(id)));if(cart[id]<1)delete cart[id]}
+function updateCart(){for(const k in cart){const {id,taille,couleur}=lire(k),p=find(id);
+  /* On ne retire rien tant que le catalogue en ligne n'est pas chargé */
+  if(!p){if(window.charge)delete cart[k];continue}
+  if(window.charge&&(p.variants?!variante(p,taille,couleur):k.includes('|'))){delete cart[k];continue}
+  cart[k]=Math.min(cart[k],reste(k));if(cart[k]<1)delete cart[k]}
  try{localStorage.setItem('mog-cart',JSON.stringify(cart))}catch(e){}
  const e=Object.entries(cart);$('count').textContent=e.reduce((a,[,q])=>a+q,0);$('checkout').style.display=e.length?'block':'none';
- $('cartLines').innerHTML=e.map(([id,q])=>{const p=find(id);return `<div class="item"><img src="${p.image}" alt=""><div><strong>${p.name}</strong><div class="price">${label(p.id)}</div><div class="qty"><button onclick="qty(${id},-1)" aria-label="Retirer un">−</button><span>${q}</span><button onclick="qty(${id},1)" aria-label="Ajouter un">+</button></div></div></div>`}).join('')+(e.length?`<p class="total">${bilan()}</p>`:'')||'<p class="empty">Votre panier est vide. Ajoutez des articles pour commencer.</p>';
- document.querySelectorAll('.add[data-id]').forEach(b=>{const q=cart[b.dataset.id];b.classList.toggle('in',!!q);b.textContent=q||'+'})}
-function zoom(id){const p=find(id);$('zoom').innerHTML=`<img src="${p.image}" alt="${p.name}"><div><strong>${p.name}</strong><span>${label(p.id)}</span>${dispo(p)}<button class="add" ${reste(p)<1?'disabled':''} onclick="add(${p.id});$('zoom').close()">${reste(p)<1?'Indisponible':'Ajouter au panier'}</button><button onclick="$('zoom').close()">Fermer</button></div>`;$('zoom').showModal()}
+ $('cartLines').innerHTML=e.map(([k,q])=>{const i=lire(k),p=find(i.id);if(!p)return'';return `<div class="item"><img src="${p.image}" alt=""><div><strong>${p.name}</strong>${libelle(i)?`<p class="opt">${esc(libelle(i))}</p>`:''}<div class="price">${label(p.id)}</div><div class="qty"><button data-k="${esc(k)}" onclick="qty(this.dataset.k,-1)" aria-label="Retirer un">−</button><span>${q}</span><button data-k="${esc(k)}" onclick="qty(this.dataset.k,1)" aria-label="Ajouter un">+</button></div></div></div>`}).join('')+(e.length?`<p class="total">${bilan()}</p>`:'')||'<p class="empty">Votre panier est vide. Ajoutez des articles pour commencer.</p>';
+ document.querySelectorAll('.add[data-id]').forEach(b=>{const q=dans(b.dataset.id);b.classList.toggle('in',!!q);b.textContent=q||'+'})}
+function zoom(id){const p=find(id);$('zoom').innerHTML=`<img src="${p.image}" alt="${p.name}"><div><strong>${p.name}</strong><span>${label(p.id)}</span><div data-p="${p.id}">${etat(p)}</div><button class="add" ${epuise(p)?'disabled':''} onclick="if(choix(${p.id}))$('zoom').close();add(${p.id})">${epuise(p)?'Indisponible':'Ajouter au panier'}</button><button onclick="$('zoom').close()">Fermer</button></div>`;$('zoom').showModal()}
 function openCart(){updateCart();$('overlay').classList.add('open')}
 function closeCart(){$('overlay').classList.remove('open')}
 addEventListener('keydown',e=>{if(e.key==='Escape')closeCart()});
@@ -222,7 +255,7 @@ const reveler=()=>io&&document.querySelectorAll('#list .card').forEach(c=>{c.cla
 const rendu=renderProducts;
 renderProducts=function(){rendu();if(!$('search').value)reveler()};
 const ajout=add;
-add=function(id){if(plein(id))return ajout(id);
+add=function(id){const k=choix(id);if(!k||plein(k))return ajout(id);
  const img=($('zoom').open?$('zoom'):$('list')).querySelector(`img[src="${find(id).image}"]`);
  if(img&&!calme&&!$('zoom').open){const a=img.getBoundingClientRect(),b=$('count').getBoundingClientRect(),f=img.cloneNode();
   f.className='fly';f.removeAttribute('loading');Object.assign(f.style,{left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px'});document.body.appendChild(f);

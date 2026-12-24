@@ -19,7 +19,7 @@ button,.primary{font-size:14px!important;letter-spacing:.01em}
 <p><a href="index.html">← Continuer mes achats</a></p><h1>Finaliser ma commande</h1><p id="msg" role="alert"></p>
 <form id="f" hidden><div>
 <div class="box"><h2>1. Mes coordonnées</h2><label>Nom complet<input name="name" autocomplete="name" minlength="2" maxlength="80" required></label><label>Téléphone<input name="phone" type="tel" autocomplete="tel" minlength="8" maxlength="20" required></label></div>
-<div class="box"><h2>2. Livraison</h2><label>Commune<select name="commune" required><option value="">Choisir…</option><option>Abobo</option><option>Adjamé</option><option>Anyama</option><option>Attécoubé</option><option>Bingerville</option><option>Cocody</option><option>Koumassi</option><option>Marcory</option><option>Plateau</option><option>Port-Bouët</option><option>Songon</option><option>Treichville</option><option>Yopougon</option><option>Hors d’Abidjan</option></select></label><label>Quartier et repère<input name="quartier" maxlength="150" required></label><label>Précisions (taille, couleur, horaire…)<textarea name="note" maxlength="300" rows="3"></textarea></label></div>
+<div class="box"><h2>2. Livraison</h2><label>Commune<select name="commune" required><option value="">Choisir…</option><option>Abobo</option><option>Adjamé</option><option>Anyama</option><option>Attécoubé</option><option>Bingerville</option><option>Cocody</option><option>Koumassi</option><option>Marcory</option><option>Plateau</option><option>Port-Bouët</option><option>Songon</option><option>Treichville</option><option>Yopougon</option><option>Hors d’Abidjan</option></select></label><label>Quartier et repère<input name="quartier" maxlength="150" required></label><label>Précisions (horaire, repère…)<textarea name="note" maxlength="300" rows="3"></textarea></label></div>
 <div class="box"><h2>3. Paiement</h2><label class="pay"><input type="radio" name="payment" value="livraison" checked><span>À la livraison<small>Vous payez à la réception</small></span></label><label class="pay"><input type="radio" name="payment" value="wave" id="rw"><span>Wave<small id="ws">Payez maintenant avec votre application Wave</small></span></label>
 <div id="wave" hidden><p>Envoyez <b id="mt"></b> au <b id="num"></b> avec Wave, puis recopiez l’identifiant de la transaction.</p><a id="lien" target="_blank" rel="noopener" hidden>Ouvrir Wave pour payer</a><label>Identifiant de la transaction<input name="ref" minlength="5" maxlength="60"></label></div></div></div>
 <aside class="box"><h2>Ma commande</h2><div id="lignes"></div><p class="total">Total : <b id="total"></b></p><p><small>Les frais de livraison vous seront confirmés par le vendeur.</small></p><button id="ok">Confirmer la commande</button></aside></form>
@@ -35,19 +35,23 @@ const esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');let i
  if(error)return $('msg').textContent='Impossible de charger la commande. Réessayez.';
  let perso=0;const f=$('f').elements;
  if(user){const [r,p]=await Promise.all([db.from('client_discounts').select().eq('user_id',user.id).maybeSingle(),db.from('profiles').select().eq('id',user.id).single()]);perso=r.data?.percent||0;f.name.value=p.data?.name||'';f.phone.value=p.data?.phone||''}
- let ajuste=false;produits.forEach(p=>{if(panier[p.id]>(p.stock??Infinity)){ajuste=true;if(p.stock)panier[p.id]=p.stock;else delete panier[p.id]}});
- if(ajuste){localStorage.setItem('mog-cart',JSON.stringify(panier));$('msg').textContent='Certaines quantités ont été ajustées selon le stock disponible. Vérifiez votre commande.'}
- items=produits.filter(p=>panier[p.id]).map(p=>({id:p.id,q:panier[p.id],name:p.name,image:p.image,price:Math.round(p.price*(100-Math.max(p.discount||0,perso))/100)}));
+ let ajuste=false,retire=false;const lignes=[];
+ for(const k in panier){const [id,taille='',couleur='']=k.split('|'),p=produits.find(x=>x.id==id),v=p?.variants?.find(x=>(x.taille||'')===taille&&(x.couleur||'')===couleur);
+  if(!p||(p.variants?!v:k.includes('|'))){delete panier[k];retire=true;continue}
+  const max=(p.variants?v.stock:p.stock)??Infinity;if(panier[k]>max){ajuste=true;if(max)panier[k]=max;else{delete panier[k];continue}}
+  lignes.push({p,k,taille,couleur})}
+ if(ajuste||retire){localStorage.setItem('mog-cart',JSON.stringify(panier));$('msg').textContent=retire?'Un article a été retiré : choisissez à nouveau sa taille ou sa couleur dans la boutique.':'Certaines quantités ont été ajustées selon le stock disponible. Vérifiez votre commande.'}
+ items=lignes.map(({p,k,taille,couleur})=>({id:p.id,q:panier[k],taille,couleur,name:p.name,image:p.image,price:Math.round(p.price*(100-Math.max(p.discount||0,perso))/100)}));
  if(!items.length)return $('msg').textContent='Votre panier est vide.';
  const total=items.reduce((a,i)=>a+i.q*i.price,0),inconnu=items.some(i=>!i.price);
- $('lignes').innerHTML=items.map(i=>`<p class="l"><img src="${esc(i.image)}" alt=""><span>${i.q} × ${esc(i.name)}</span><b>${i.price?F(i.q*i.price):'à confirmer'}</b></p>`).join('');
+ $('lignes').innerHTML=items.map(i=>`<p class="l"><img src="${esc(i.image)}" alt=""><span>${i.q} × ${esc(i.name)}${i.taille||i.couleur?`<br><small>${esc([i.taille&&'Taille '+i.taille,i.couleur].filter(Boolean).join(' · '))}</small>`:''}</span><b>${i.price?F(i.q*i.price):'à confirmer'}</b></p>`).join('');
  $('total').textContent=F(total)+(inconnu?' (partiel)':'');$('mt').textContent=F(total);$('num').textContent=WAVE_NUMERO;
  if(!WAVE_NUMERO||inconnu||!total){$('rw').disabled=true;$('ws').textContent=inconnu?'Indisponible : un prix reste à confirmer':'Bientôt disponible'}
  if(WAVE_LIEN.startsWith('https://pay.wave.com/')){$('lien').href=WAVE_LIEN;$('lien').hidden=false}
  $('f').hidden=false})();
 $('f').onchange=e=>{if(e.target.name!=='payment')return;const w=e.target.value==='wave';$('wave').hidden=!w;$('f').elements.ref.required=w};
 $('f').onsubmit=async e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));$('ok').disabled=true;
- const {data,error}=await db.rpc('commander',{p_items:items.map(i=>({id:i.id,q:i.q})),p_name:v.name,p_phone:v.phone,p_area:v.commune+' · '+v.quartier,p_note:v.note,p_payment:v.payment,p_ref:v.ref||''});
+ const {data,error}=await db.rpc('commander',{p_items:items.map(i=>({id:i.id,q:i.q,taille:i.taille,couleur:i.couleur})),p_name:v.name,p_phone:v.phone,p_area:v.commune+' · '+v.quartier,p_note:v.note,p_payment:v.payment,p_ref:v.ref||''});
  if(error){$('ok').disabled=false;$('msg').textContent=error.code==='23505'?'Cet identifiant de transaction a déjà été utilisé.':/stock insuffisant/.test(error.message)?'Le stock vient de changer. Actualisez la page pour voir les quantités disponibles.':/3 commandes/.test(error.message)?'Vous avez déjà 3 commandes en attente de traitement.':'Commande non envoyée. Vérifiez vos informations puis réessayez.';return scrollTo(0,0)}
  localStorage.removeItem('mog-cart');$('f').hidden=true;$('msg').textContent='';const m=$('merci');m.hidden=false;m.querySelector('h2').textContent=(v.payment==='wave'?'Commande '+data+' reçue : paiement en vérification':'Merci ! Commande '+data+' enregistrée');
  m.querySelector('p').textContent=v.payment==='wave'?'Elle ne sera confirmée qu’après vérification de votre paiement Wave.':'Le vendeur vous appellera. Vous paierez à la livraison.';scrollTo(0,0)};
