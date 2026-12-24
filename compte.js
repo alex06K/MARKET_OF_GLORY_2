@@ -37,12 +37,7 @@ db.from('products').select().eq('active',true).order('id').then(({data})=>{if(!d
  let garde={};try{garde=JSON.parse(localStorage.getItem('mog-cart'))||{}}catch(e){}
  products.splice(0,products.length,...data);catalogue=data;data.forEach(p=>{if(!order.includes(p.category))order.push(p.category)});
  cart=garde;renderFilters();remises()});
-let envoi=false;
-window.sendWhatsApp=async function(){
- const [name,phone,area,note]=['buyerName','buyerPhone','buyerArea','buyerNote'].map(i=>el(i).value.trim());
- if(envoi||!Object.keys(cart).length)return;if(!name||phone.length<8)return toast('Indiquez votre nom et un téléphone valide');
- envoi=true;const {data,error}=await db.rpc('place_order',{p_items:Object.entries(cart).map(([id,q])=>({id:+id,q})),p_name:name,p_phone:phone,p_area:area,p_note:note});envoi=false;
- if(error){console.error(error);return toast('Commande non envoyée, réessayez')}
- cart={};updateCart();closeCart();el('buyerNote').value='';
- d.innerHTML='<div><h3></h3><p>Le vendeur vous appellera pour la confirmer.</p>'+(user?'<a href="compte.html">Suivre ma commande</a>':'<p>Créez un compte avant votre prochaine commande pour la suivre en ligne.</p>')+'<button class="go">Fermer</button></div>';d.querySelector('h3').textContent='Merci ! Commande n°'+data+' enregistrée';d.querySelector('button').onclick=()=>d.close();d.showModal()};
+document.head.insertAdjacentHTML('beforeend','<style>.checkout h4,.checkout .field,.checkout input,.checkout textarea,.checkout .note{display:none!important}</style>');
+document.querySelector('.checkout .whatsapp').textContent='Passer la commande';
+window.sendWhatsApp=()=>{if(Object.keys(cart).length)location.href='commande.html'};
 })();

@@ -1,0 +1,41 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Commander · Market of Glory</title>
+<link rel="icon" href="assets/logo-mark.png"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box;margin:0}[hidden]{display:none!important}body{font:15px/1.6 "DM Sans",system-ui;background:#f5f4ef;color:#1e2523;max-width:1000px;margin:auto;padding:24px 16px}h1,h2{font-family:"Playfair Display",serif}a{color:#c4522b}
+form{display:grid;grid-template-columns:1.4fr 1fr;gap:20px;align-items:start;margin-top:20px}.box{background:#fff;border:1px solid #e5e4de;border-radius:20px;padding:24px;display:grid;gap:12px;margin-bottom:20px}
+label{display:grid;gap:4px;font-weight:500}input,select,textarea{font:inherit;padding:13px;border-radius:12px;border:1px solid #ddd;width:100%;background:#fff}:focus-visible{outline:2px solid #e76f44}
+.pay{display:flex;gap:12px;align-items:center;border:2px solid #e5e4de;border-radius:14px;padding:16px;cursor:pointer}.pay:has(:checked){border-color:#e76f44;background:#fff7f3}.pay input{width:auto}.pay small{display:block;font-weight:400;color:#6b716e}
+.l{display:flex;gap:12px;align-items:center}.l img{width:56px;height:56px;object-fit:cover;border-radius:10px}.l b{margin-left:auto;white-space:nowrap}.total{font-size:22px;border-top:1px solid #eee;padding-top:12px}
+button{font:700 16px "DM Sans";padding:16px;border:0;border-radius:14px;background:#e76f44;color:#fff;cursor:pointer}button:disabled{opacity:.5}#wave{background:#eaf7fd;border-radius:14px;padding:16px;display:grid;gap:10px}
+@media(max-width:760px){form{grid-template-columns:1fr}}</style></head><body>
+<p><a href="index.html">← Continuer mes achats</a></p><h1>Finaliser ma commande</h1><p id="msg" role="alert"></p>
+<form id="f" hidden><div>
+<div class="box"><h2>1. Mes coordonnées</h2><label>Nom complet<input name="name" autocomplete="name" minlength="2" maxlength="80" required></label><label>Téléphone<input name="phone" type="tel" autocomplete="tel" minlength="8" maxlength="20" required></label></div>
+<div class="box"><h2>2. Livraison</h2><label>Commune<select name="commune" required><option value="">Choisir…</option><option>Abobo</option><option>Adjamé</option><option>Anyama</option><option>Attécoubé</option><option>Bingerville</option><option>Cocody</option><option>Koumassi</option><option>Marcory</option><option>Plateau</option><option>Port-Bouët</option><option>Songon</option><option>Treichville</option><option>Yopougon</option><option>Hors d’Abidjan</option></select></label><label>Quartier et repère<input name="quartier" maxlength="150" required></label><label>Précisions (taille, couleur, horaire…)<textarea name="note" maxlength="300" rows="3"></textarea></label></div>
+<div class="box"><h2>3. Paiement</h2><label class="pay"><input type="radio" name="payment" value="livraison" checked><span>À la livraison<small>Vous payez à la réception</small></span></label><label class="pay"><input type="radio" name="payment" value="wave" id="rw"><span>Wave<small id="ws">Payez maintenant avec votre application Wave</small></span></label>
+<div id="wave" hidden><p>Envoyez <b id="mt"></b> au <b id="num"></b> avec Wave, puis recopiez l’identifiant de la transaction.</p><a id="lien" target="_blank" rel="noopener" hidden>Ouvrir Wave pour payer</a><label>Identifiant de la transaction<input name="ref" minlength="5" maxlength="60"></label></div></div></div>
+<aside class="box"><h2>Ma commande</h2><div id="lignes"></div><p class="total">Total : <b id="total"></b></p><p><small>Les frais de livraison vous seront confirmés par le vendeur.</small></p><button id="ok">Confirmer la commande</button></aside></form>
+<div id="merci" class="box" hidden><h2></h2><p></p><a href="compte.html">Suivre mes commandes</a><a href="index.html">Retour à la boutique</a></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script><script src="paiement.js"></script>
+<script>
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY),$=i=>document.getElementById(i),F=n=>Number(n).toLocaleString('fr-FR')+' FCFA';
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');let items=[];
+(async()=>{let panier={};try{panier=JSON.parse(localStorage.getItem('mog-cart'))||{}}catch(e){}
+ const {data:{user}}=await db.auth.getUser(),{data:produits,error}=await db.from('products').select().eq('active',true);
+ if(error)return $('msg').textContent='Impossible de charger la commande. Réessayez.';
+ let perso=0;const f=$('f').elements;
+ if(user){const [r,p]=await Promise.all([db.from('client_discounts').select().eq('user_id',user.id).maybeSingle(),db.from('profiles').select().eq('id',user.id).single()]);perso=r.data?.percent||0;f.name.value=p.data?.name||'';f.phone.value=p.data?.phone||''}
+ items=produits.filter(p=>panier[p.id]).map(p=>({id:p.id,q:panier[p.id],name:p.name,image:p.image,price:Math.round(p.price*(100-Math.max(p.discount||0,perso))/100)}));
+ if(!items.length)return $('msg').textContent='Votre panier est vide.';
+ const total=items.reduce((a,i)=>a+i.q*i.price,0),inconnu=items.some(i=>!i.price);
+ $('lignes').innerHTML=items.map(i=>`<p class="l"><img src="${esc(i.image)}" alt=""><span>${i.q} × ${esc(i.name)}</span><b>${i.price?F(i.q*i.price):'à confirmer'}</b></p>`).join('');
+ $('total').textContent=F(total)+(inconnu?' (partiel)':'');$('mt').textContent=F(total);$('num').textContent=WAVE_NUMERO;
+ if(!WAVE_NUMERO||inconnu||!total){$('rw').disabled=true;$('ws').textContent=inconnu?'Indisponible : un prix reste à confirmer':'Bientôt disponible'}
+ if(WAVE_LIEN.startsWith('https://pay.wave.com/')){$('lien').href=WAVE_LIEN;$('lien').hidden=false}
+ $('f').hidden=false})();
+$('f').onchange=e=>{if(e.target.name!=='payment')return;const w=e.target.value==='wave';$('wave').hidden=!w;$('f').elements.ref.required=w};
+$('f').onsubmit=async e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));$('ok').disabled=true;
+ const {data,error}=await db.rpc('commander',{p_items:items.map(i=>({id:i.id,q:i.q})),p_name:v.name,p_phone:v.phone,p_area:v.commune+' · '+v.quartier,p_note:v.note,p_payment:v.payment,p_ref:v.ref||''});
+ if(error){$('ok').disabled=false;$('msg').textContent='Commande non envoyée. Vérifiez vos informations puis réessayez.';return scrollTo(0,0)}
+ localStorage.removeItem('mog-cart');$('f').hidden=true;$('msg').textContent='';const m=$('merci');m.hidden=false;m.querySelector('h2').textContent='Merci ! Commande n°'+data+' enregistrée';
+ m.querySelector('p').textContent=v.payment==='wave'?'Le vendeur va vérifier votre paiement Wave puis vous appeler.':'Le vendeur vous appellera. Vous paierez à la livraison.';scrollTo(0,0)};
+</script></body></html>
