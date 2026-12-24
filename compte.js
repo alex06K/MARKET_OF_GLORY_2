@@ -14,11 +14,11 @@ function formulaire(neuf){
  const f=d.firstChild,[,bascule,fermer]=f.querySelectorAll('button');
  if(!neuf){const o=document.createElement('button');o.type='button';o.textContent='Mot de passe oublié ?';fermer.before(o);
   o.onclick=async()=>{const m=f.querySelector('[role=status]'),email=f.elements.email.value.trim();if(!email)return m.textContent='Saisissez d’abord votre e-mail.';
-   const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:new URL('compte.html',location.href).href});m.textContent=error?'Envoi impossible pour le moment. Réessayez plus tard.':'Si un compte existe, un lien vient d’être envoyé à cette adresse.'}}bascule.onclick=()=>formulaire(!neuf);fermer.onclick=()=>d.close();
+   const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:new URL('compte.html',location.href).href});m.textContent=error?'Envoi impossible pour le moment. Réessayez plus tard.':'Si un compte existe, un lien vient d’être envoyé à cette adresse.'}}bascule.onclick=()=>formulaire(!neuf);fermer.onclick=()=>{sessionStorage.removeItem('mog-commander');d.close()};
  f.onsubmit=async e=>{e.preventDefault();const {email,password,name,phone}=Object.fromEntries(new FormData(f));
   const {data,error}=neuf?await db.auth.signUp({email,password,options:{data:{name,phone},emailRedirectTo:location.href.split('#')[0]}}):await db.auth.signInWithPassword({email,password});
   const msg=f.querySelector('[role=status]');
-  if(error)msg.textContent=error.message;else if(!data.session)msg.textContent='Vérifiez votre boîte e-mail pour confirmer votre compte.';else d.close()}
+  if(error)msg.textContent=error.message;else if(!data.session)msg.textContent='Vérifiez votre boîte e-mail pour confirmer votre compte.';else{d.close();if(sessionStorage.getItem('mog-commander')){sessionStorage.removeItem('mog-commander');location.href='commande.html'}}}
 }
 async function espace(){
  const [{data:p},{data:o}]=await Promise.all([db.from('profiles').select().eq('id',user.id).single(),db.from('orders').select().eq('user_id',user.id).order('created_at',{ascending:false}).limit(5)]);
@@ -39,5 +39,8 @@ db.from('products').select().eq('active',true).order('id').then(({data})=>{if(!d
  cart=garde;renderFilters();remises()});
 document.head.insertAdjacentHTML('beforeend','<style>.checkout h4,.checkout .field,.checkout input,.checkout textarea,.checkout .note{display:none!important}</style>');
 document.querySelector('.checkout .whatsapp').textContent='Passer la commande';
-window.sendWhatsApp=()=>{if(Object.keys(cart).length)location.href='commande.html'};
+window.sendWhatsApp=()=>{if(!Object.keys(cart).length)return;if(user)return location.href='commande.html';
+ sessionStorage.setItem('mog-commander','1');closeCart();demander()};
+function demander(){formulaire(false);d.querySelector('h3').textContent='Connectez-vous pour commander';if(!d.open)d.showModal()}
+db.auth.getSession().then(({data})=>{if(!sessionStorage.getItem('mog-commander'))return;if(data.session){sessionStorage.removeItem('mog-commander');location.href='commande.html'}else demander()});
 })();

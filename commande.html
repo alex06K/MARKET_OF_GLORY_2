@@ -21,7 +21,9 @@ button{font:700 16px "DM Sans";padding:16px;border:0;border-radius:14px;backgrou
 const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY),$=i=>document.getElementById(i),F=n=>Number(n).toLocaleString('fr-FR')+' FCFA';
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');let items=[];
 (async()=>{let panier={};try{panier=JSON.parse(localStorage.getItem('mog-cart'))||{}}catch(e){}
- const {data:{user}}=await db.auth.getUser(),{data:produits,error}=await db.from('products').select().eq('active',true);
+ const {data:{user}}=await db.auth.getUser();
+ if(!user){sessionStorage.setItem('mog-commander','1');return location.replace('index.html')}
+ const {data:produits,error}=await db.from('products').select().eq('active',true);
  if(error)return $('msg').textContent='Impossible de charger la commande. Réessayez.';
  let perso=0;const f=$('f').elements;
  if(user){const [r,p]=await Promise.all([db.from('client_discounts').select().eq('user_id',user.id).maybeSingle(),db.from('profiles').select().eq('id',user.id).single()]);perso=r.data?.percent||0;f.name.value=p.data?.name||'';f.phone.value=p.data?.phone||''}
@@ -37,6 +39,6 @@ $('f').onchange=e=>{if(e.target.name!=='payment')return;const w=e.target.value==
 $('f').onsubmit=async e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));$('ok').disabled=true;
  const {data,error}=await db.rpc('commander',{p_items:items.map(i=>({id:i.id,q:i.q})),p_name:v.name,p_phone:v.phone,p_area:v.commune+' · '+v.quartier,p_note:v.note,p_payment:v.payment,p_ref:v.ref||''});
  if(error){$('ok').disabled=false;$('msg').textContent='Commande non envoyée. Vérifiez vos informations puis réessayez.';return scrollTo(0,0)}
- localStorage.removeItem('mog-cart');$('f').hidden=true;$('msg').textContent='';const m=$('merci');m.hidden=false;m.querySelector('h2').textContent='Merci ! Commande n°'+data+' enregistrée';
+ localStorage.removeItem('mog-cart');$('f').hidden=true;$('msg').textContent='';const m=$('merci');m.hidden=false;m.querySelector('h2').textContent='Merci ! Commande '+data+' enregistrée';
  m.querySelector('p').textContent=v.payment==='wave'?'Le vendeur va vérifier votre paiement Wave puis vous appeler.':'Le vendeur vous appellera. Vous paierez à la livraison.';scrollTo(0,0)};
 </script></body></html>
