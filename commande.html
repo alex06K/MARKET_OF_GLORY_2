@@ -35,6 +35,8 @@ const esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');let i
  if(error)return $('msg').textContent='Impossible de charger la commande. Réessayez.';
  let perso=0;const f=$('f').elements;
  if(user){const [r,p]=await Promise.all([db.from('client_discounts').select().eq('user_id',user.id).maybeSingle(),db.from('profiles').select().eq('id',user.id).single()]);perso=r.data?.percent||0;f.name.value=p.data?.name||'';f.phone.value=p.data?.phone||''}
+ let ajuste=false;produits.forEach(p=>{if(panier[p.id]>(p.stock??Infinity)){ajuste=true;if(p.stock)panier[p.id]=p.stock;else delete panier[p.id]}});
+ if(ajuste){localStorage.setItem('mog-cart',JSON.stringify(panier));$('msg').textContent='Certaines quantités ont été ajustées selon le stock disponible. Vérifiez votre commande.'}
  items=produits.filter(p=>panier[p.id]).map(p=>({id:p.id,q:panier[p.id],name:p.name,image:p.image,price:Math.round(p.price*(100-Math.max(p.discount||0,perso))/100)}));
  if(!items.length)return $('msg').textContent='Votre panier est vide.';
  const total=items.reduce((a,i)=>a+i.q*i.price,0),inconnu=items.some(i=>!i.price);
@@ -46,7 +48,7 @@ const esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');let i
 $('f').onchange=e=>{if(e.target.name!=='payment')return;const w=e.target.value==='wave';$('wave').hidden=!w;$('f').elements.ref.required=w};
 $('f').onsubmit=async e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));$('ok').disabled=true;
  const {data,error}=await db.rpc('commander',{p_items:items.map(i=>({id:i.id,q:i.q})),p_name:v.name,p_phone:v.phone,p_area:v.commune+' · '+v.quartier,p_note:v.note,p_payment:v.payment,p_ref:v.ref||''});
- if(error){$('ok').disabled=false;$('msg').textContent=error.code==='23505'?'Cet identifiant de transaction a déjà été utilisé.':/3 commandes/.test(error.message)?'Vous avez déjà 3 commandes en attente de traitement.':'Commande non envoyée. Vérifiez vos informations puis réessayez.';return scrollTo(0,0)}
+ if(error){$('ok').disabled=false;$('msg').textContent=error.code==='23505'?'Cet identifiant de transaction a déjà été utilisé.':/stock insuffisant/.test(error.message)?'Le stock vient de changer. Actualisez la page pour voir les quantités disponibles.':/3 commandes/.test(error.message)?'Vous avez déjà 3 commandes en attente de traitement.':'Commande non envoyée. Vérifiez vos informations puis réessayez.';return scrollTo(0,0)}
  localStorage.removeItem('mog-cart');$('f').hidden=true;$('msg').textContent='';const m=$('merci');m.hidden=false;m.querySelector('h2').textContent=(v.payment==='wave'?'Commande '+data+' reçue : paiement en vérification':'Merci ! Commande '+data+' enregistrée');
  m.querySelector('p').textContent=v.payment==='wave'?'Elle ne sera confirmée qu’après vérification de votre paiement Wave.':'Le vendeur vous appellera. Vous paierez à la livraison.';scrollTo(0,0)};
 </script><script src="moderne.js"></script>

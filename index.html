@@ -163,6 +163,10 @@ header .actions .cartbtn.panier{width:76px;padding:0!important}
 header .cartbtn.panier svg{width:38px;height:38px}
 header .cartbtn.panier b{min-width:34px;height:34px;font-size:20px;line-height:34px;top:-8px;right:-8px}
 header .wrap .menu{font-size:29px}header .wrap .menu a{padding:18px 4px}}
+/* Stock */
+.stock{font-size:13px;font-weight:700;color:#2f7a4f;margin:-10px 0 14px}.stock.peu{color:#b4461f}.stock.zero{color:#b42318}dialog .stock{margin:0}
+.card.epuise .media img{filter:grayscale(1);opacity:.5}.add:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:560px){.stock{font-size:11px;margin:-4px 0 8px}}
 </style></head><body>
 <header><div class="wrap nav"><a class="brand" href="#"><img src="assets/logo-mark.png" alt="" width="40" height="54"><span>MARKET <em>OF GLORY</em></span></a><nav class="menu"><a href="#">Accueil</a><a href="#boutique">La boutique</a><a href="#engagements">Nos engagements</a></nav><button class="cartbtn panier" onclick="openCart()" aria-label="Mon panier" title="Mon panier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h18l-1.8 9.2a2 2 0 0 1-2 1.8H6.8a2 2 0 0 1-2-1.8L3 9Z"/><path d="m8 9 3-5M16 9l-3-5M9 13v3M12 13v3M15 13v3"/></svg><b id="count">0</b></button></div></header>
 <section class="hero"><div class="wrap"><div class="copy"><h1>Le style qui vous distingue.</h1><p>Chaussures, montres, parfums, sacs et mode. Choisissez vos articles et commandez directement en ligne.</p><a class="primary" href="#boutique">Voir la collection</a></div><div class="vitrine"><a class="arch" href="#boutique" onclick="setCategory('Parfums & Beauté')"><img src="assets/article_018.jpeg" alt=""><span>Parfums</span></a><a class="arch" href="#boutique" onclick="setCategory('Montres')"><img src="assets/article_034.jpeg" alt=""><span>Montres</span></a><a class="arch" href="#boutique" onclick="setCategory('Chaussures')"><img src="assets/article_052.jpeg" alt=""><span>Chaussures</span></a></div></div></section>
@@ -188,21 +192,23 @@ const tarifs=typeof PRIX==='object'?PRIX:{},fcfa=n=>n.toLocaleString('fr-FR')+' 
 const bilan=()=>{const e=Object.entries(cart),t=e.reduce((a,[id,q])=>a+prix(id)*q,0),manque=e.some(([id])=>!prix(id));return !t?'Total : à confirmer':(manque?'Total partiel (hors articles sur demande) : ':'Total articles : ')+fcfa(t)};
 function setCategory(c){active=c;renderFilters();renderProducts()}
 function renderFilters(){$('filters').innerHTML=["Tout",...order].map(c=>`<button class="chip ${active===c?'active':''}" aria-pressed="${active===c}" onclick="setCategory('${c}');$('boutique').scrollIntoView()">${c}</button>`).join('')}
-const card=p=>`<article class="card"><button class="media" onclick="zoom(${p.id})" aria-label="Agrandir ${p.name}"><img loading="lazy" src="${p.image}" alt="${p.name}"></button><div class="info"><p class="col">${p.category}</p><h3 class="name">${p.name}</h3><div class="row"><span class="price">${label(p.id)}</span><button class="add plus ${cart[p.id]?'in':''}" data-id="${p.id}" onclick="add(${p.id})" aria-label="Ajouter ${p.name} au panier">${cart[p.id]||'+'}</button></div></div></article>`;
+const reste=p=>p?.stock??Infinity,plein=id=>(cart[id]||0)>=reste(find(id));
+const dispo=p=>p.stock==null?'':p.stock<1?'<p class="stock zero">Rupture de stock</p>':`<p class="stock ${p.stock<=3?'peu':''}">${p.stock<=3?'Plus que '+p.stock:p.stock} en stock</p>`;
+const card=p=>`<article class="card ${reste(p)<1?'epuise':''}"><button class="media" onclick="zoom(${p.id})" aria-label="Agrandir ${p.name}"><img loading="lazy" src="${p.image}" alt="${p.name}"></button><div class="info"><p class="col">${p.category}</p><h3 class="name">${p.name}</h3>${dispo(p)}<div class="row"><span class="price">${label(p.id)}</span><button class="add plus ${cart[p.id]?'in':''}" data-id="${p.id}" onclick="add(${p.id})" ${reste(p)<1?'disabled':''} aria-label="Ajouter ${p.name} au panier">${cart[p.id]||'+'}</button></div></div></article>`;
 function renderProducts(){const q=norm($('search').value.trim());let total=0;
  const html=order.filter(c=>active==="Tout"||c===active).map(c=>{const all=products.filter(p=>p.category===c&&norm(p.name+' '+p.category).includes(q));if(!all.length)return'';total+=all.length;
  const n=limit[c]||(active==="Tout"&&!q?8:24);
  return `<section><div class="head"><h2>${c}</h2><span>${all.length} article${all.length>1?'s':''}</span></div><div class="grid">${all.slice(0,n).map(card).join('')}</div>${all.length>n?`<button class="more" onclick="limit['${c}']=${n+24};renderProducts()">Voir plus de ${c.toLowerCase()} (${all.length-n})</button>`:''}</section>`}).join('');
  $('list').innerHTML=html||'<p class="empty">Aucun article trouvé. Essayez un autre mot ou choisissez « Tout ».</p>';
  $('resultCount').textContent=total+' article'+(total>1?'s':'')}
-function add(id){cart[id]=(cart[id]||0)+1;updateCart();toast('Article ajouté à votre panier')}
-function qty(id,n){cart[id]=(cart[id]||0)+n;if(cart[id]<=0)delete cart[id];updateCart()}
-function updateCart(){for(const id in cart)if(!find(id))delete cart[id];
+function add(id){if(plein(id))return toast('Vous avez pris tout le stock disponible');cart[id]=(cart[id]||0)+1;updateCart();toast('Article ajouté à votre panier')}
+function qty(id,n){if(n>0&&plein(id))return toast('Vous avez pris tout le stock disponible');cart[id]=(cart[id]||0)+n;if(cart[id]<=0)delete cart[id];updateCart()}
+function updateCart(){for(const id in cart){if(!find(id)){delete cart[id];continue}cart[id]=Math.min(cart[id],reste(find(id)));if(cart[id]<1)delete cart[id]}
  try{localStorage.setItem('mog-cart',JSON.stringify(cart))}catch(e){}
  const e=Object.entries(cart);$('count').textContent=e.reduce((a,[,q])=>a+q,0);$('checkout').style.display=e.length?'block':'none';
  $('cartLines').innerHTML=e.map(([id,q])=>{const p=find(id);return `<div class="item"><img src="${p.image}" alt=""><div><strong>${p.name}</strong><div class="price">${label(p.id)}</div><div class="qty"><button onclick="qty(${id},-1)" aria-label="Retirer un">−</button><span>${q}</span><button onclick="qty(${id},1)" aria-label="Ajouter un">+</button></div></div></div>`}).join('')+(e.length?`<p class="total">${bilan()}</p>`:'')||'<p class="empty">Votre panier est vide. Ajoutez des articles pour commencer.</p>';
  document.querySelectorAll('.add[data-id]').forEach(b=>{const q=cart[b.dataset.id];b.classList.toggle('in',!!q);b.textContent=q||'+'})}
-function zoom(id){const p=find(id);$('zoom').innerHTML=`<img src="${p.image}" alt="${p.name}"><div><strong>${p.name}</strong><span>${label(p.id)}</span><button class="add" onclick="add(${p.id});$('zoom').close()">Ajouter au panier</button><button onclick="$('zoom').close()">Fermer</button></div>`;$('zoom').showModal()}
+function zoom(id){const p=find(id);$('zoom').innerHTML=`<img src="${p.image}" alt="${p.name}"><div><strong>${p.name}</strong><span>${label(p.id)}</span>${dispo(p)}<button class="add" ${reste(p)<1?'disabled':''} onclick="add(${p.id});$('zoom').close()">${reste(p)<1?'Indisponible':'Ajouter au panier'}</button><button onclick="$('zoom').close()">Fermer</button></div>`;$('zoom').showModal()}
 function openCart(){updateCart();$('overlay').classList.add('open')}
 function closeCart(){$('overlay').classList.remove('open')}
 addEventListener('keydown',e=>{if(e.key==='Escape')closeCart()});
@@ -216,7 +222,7 @@ const reveler=()=>io&&document.querySelectorAll('#list .card').forEach(c=>{c.cla
 const rendu=renderProducts;
 renderProducts=function(){rendu();if(!$('search').value)reveler()};
 const ajout=add;
-add=function(id){
+add=function(id){if(plein(id))return ajout(id);
  const img=($('zoom').open?$('zoom'):$('list')).querySelector(`img[src="${find(id).image}"]`);
  if(img&&!calme&&!$('zoom').open){const a=img.getBoundingClientRect(),b=$('count').getBoundingClientRect(),f=img.cloneNode();
   f.className='fly';f.removeAttribute('loading');Object.assign(f.style,{left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px'});document.body.appendChild(f);
