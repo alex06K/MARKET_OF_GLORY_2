@@ -16,7 +16,7 @@ button{font:700 16px "DM Sans";padding:16px;border:0;border-radius:14px;backgrou
 <div id="wave" hidden><p>Envoyez <b id="mt"></b> au <b id="num"></b> avec Wave, puis recopiez l’identifiant de la transaction.</p><a id="lien" target="_blank" rel="noopener" hidden>Ouvrir Wave pour payer</a><label>Identifiant de la transaction<input name="ref" minlength="5" maxlength="60"></label></div></div></div>
 <aside class="box"><h2>Ma commande</h2><div id="lignes"></div><p class="total">Total : <b id="total"></b></p><p><small>Les frais de livraison vous seront confirmés par le vendeur.</small></p><button id="ok">Confirmer la commande</button></aside></form>
 <div id="merci" class="box" hidden><h2></h2><p></p><a href="compte.html">Suivre mes commandes</a><a href="index.html">Retour à la boutique</a></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script><script src="paiement.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script><script src="session.js"></script><script src="paiement.js"></script>
 <script>
 const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY),$=i=>document.getElementById(i),F=n=>Number(n).toLocaleString('fr-FR')+' FCFA';
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');let items=[];

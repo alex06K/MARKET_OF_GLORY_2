@@ -18,7 +18,7 @@ body{overflow-wrap:anywhere}@media(max-width:600px){input{font-size:16px}nav but
 <section data-s="commandes" hidden><p id="info">Chargement…</p><div id="liste"></div></section>
 <section data-s="profil" hidden><form id="profil" class="o"><h2>Mes informations</h2><input name="name" placeholder="Nom complet" autocomplete="name" required><input name="phone" type="tel" placeholder="Téléphone" autocomplete="tel" required><button class="go">Enregistrer</button></form></section>
 <section data-s="securite" hidden><form id="mdp" class="o"><h2>Changer mon mot de passe</h2><input name="ancien" id="ancien" type="password" placeholder="Mot de passe actuel" autocomplete="current-password" required><input name="neuf" type="password" placeholder="Nouveau mot de passe (8 caractères min.)" minlength="8" autocomplete="new-password" required><input name="bis" type="password" placeholder="Confirmer le nouveau mot de passe" minlength="8" autocomplete="new-password" required><button class="go">Mettre à jour</button></form></section></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script><script src="session.js"></script>
 <script>
 let recup=location.hash.includes('type=recovery');
 const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY),$=i=>document.getElementById(i),E=['nouvelle','confirmée','en préparation','en livraison','livrée'],N=['Reçue','Confirmée','Préparation','En livraison','Livrée'];

@@ -23,7 +23,7 @@ input,select,textarea{max-width:100%}dialog{max-height:92dvh;overflow:auto}@medi
 <form id="login"><h2>Espace admin</h2><input id="email" type="email" placeholder="E-mail" required><input id="pass" type="password" placeholder="Mot de passe" required><button class="go">Se connecter</button><p id="err"></p></form>
 <div id="app" hidden><aside><div class="logo">MARKET <em>OF GLORY</em></div><p class="sous">Espace administrateur</p><nav><button data-v="accueil">Tableau de bord</button><button data-v="commandes">Commandes</button><button data-v="produits">Produits</button><button data-v="clients">Clients</button><button data-v="stats">Statistiques</button><button onclick="location.href='index.html'">Voir la boutique</button><button id="out">Déconnexion</button></nav></aside>
 <main><header><h1 id="titre"></h1><div id="outils"></div></header><p id="msg" role="status"></p><div id="vue"></div></main></div><dialog id="dlg"></dialog>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script><script src="session.js"></script>
 <script>
 const $=i=>document.getElementById(i),db=SUPABASE_URL&&supabase.createClient(SUPABASE_URL,SUPABASE_KEY),S=['nouvelle','confirmée','en préparation','en livraison','livrée','annulée'];
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),F=n=>Number(n).toLocaleString('fr-FR')+' FCFA',J=d=>new Date(d).toLocaleDateString('fr-FR');
