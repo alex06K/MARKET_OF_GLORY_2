@@ -6,7 +6,8 @@ label{display:grid;gap:4px;font-weight:500}input,select,textarea{font:inherit;pa
 .pay{display:flex;gap:12px;align-items:center;border:2px solid #e5e4de;border-radius:14px;padding:16px;cursor:pointer}.pay:has(:checked){border-color:#e76f44;background:#fff7f3}.pay input{width:auto}.pay small{display:block;font-weight:400;color:#6b716e}
 .l{display:flex;gap:12px;align-items:center}.l img{width:56px;height:56px;object-fit:cover;border-radius:10px}.l b{margin-left:auto;white-space:nowrap}.total{font-size:22px;border-top:1px solid #eee;padding-top:12px}
 button{font:700 16px "DM Sans";padding:16px;border:0;border-radius:14px;background:#e76f44;color:#fff;cursor:pointer}button:disabled{opacity:.5}#wave{background:#eaf7fd;border-radius:14px;padding:16px;display:grid;gap:10px}
-@media(max-width:760px){form{grid-template-columns:1fr}}</style></head><body>
+@media(max-width:760px){form{grid-template-columns:1fr}}@media(max-width:760px){form>*{min-width:0}.box{padding:16px}input,select,textarea{font-size:16px}.l b{font-size:13px}}
+</style></head><body>
 <p><a href="index.html">← Continuer mes achats</a></p><h1>Finaliser ma commande</h1><p id="msg" role="alert"></p>
 <form id="f" hidden><div>
 <div class="box"><h2>1. Mes coordonnées</h2><label>Nom complet<input name="name" autocomplete="name" minlength="2" maxlength="80" required></label><label>Téléphone<input name="phone" type="tel" autocomplete="tel" minlength="8" maxlength="20" required></label></div>

@@ -10,6 +10,7 @@ button{font:inherit;padding:9px 16px;border-radius:10px;border:1px solid #ddd;ba
 main{padding:0 16px 60px;margin-top:-44px}nav{display:flex;gap:6px;background:#fff;padding:8px;border-radius:18px;box-shadow:0 12px 30px #15201d1f;overflow-x:auto}nav button{flex:1;margin:0;border:0;white-space:nowrap}nav .on{background:#15201d;color:#fff}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}.stats .o{margin:18px 0 0}.stats b{display:block;font-size:26px}
 form{display:grid;gap:12px}input{font:inherit;padding:13px;border-radius:12px;border:1px solid #ddd;width:100%}input:focus{outline:2px solid #e76f44}.go{background:#e76f44;border-color:#e76f44;color:#fff;margin:0}section{animation:in .4s}@keyframes in{from{opacity:0;translate:0 12px}}
+body{overflow-wrap:anywhere}@media(max-width:600px){input{font-size:16px}nav button{flex:none}.steps li{font-size:10px}.o{padding:16px}h1{font-size:24px}}
 </style></head><body>
 <div class="hero"><div><a href="index.html">← Retour à la boutique</a><div class="id"><div class="av" id="av">?</div><div><h1 id="nom">Mon compte</h1><p id="mail"></p></div></div></div></div>
 <main><nav id="nav" hidden><button data-t="apercu">Aperçu</button><button data-t="commandes">Mes commandes</button><button data-t="profil">Profil</button><button data-t="securite">Sécurité</button><button id="out">Déconnexion</button></nav><p id="msg" role="status" class="o" hidden></p>
