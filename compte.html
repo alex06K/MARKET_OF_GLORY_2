@@ -50,4 +50,5 @@ document.onclick=async e=>{const {re,no,t}=e.target.dataset;if(t)onglet(t);
  if(re){const o=cmd.find(x=>x.id==re);localStorage.setItem('mog-cart',JSON.stringify(Object.fromEntries(o.items.map(i=>[i.id,i.q]))));location.href='index.html'}
  if(no&&confirm('Annuler cette commande ?')){const {error}=await db.rpc('cancel_order',{p_id:+no});if(error)alert('Annulation impossible : la commande est peut-être déjà confirmée.');charger()}};
 demarrer();
-</script></body></html>
+</script><script src="moderne.js"></script>
+</body></html>

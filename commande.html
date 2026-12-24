@@ -41,4 +41,5 @@ $('f').onsubmit=async e=>{e.preventDefault();const v=Object.fromEntries(new Form
  if(error){$('ok').disabled=false;$('msg').textContent='Commande non envoyée. Vérifiez vos informations puis réessayez.';return scrollTo(0,0)}
  localStorage.removeItem('mog-cart');$('f').hidden=true;$('msg').textContent='';const m=$('merci');m.hidden=false;m.querySelector('h2').textContent='Merci ! Commande '+data+' enregistrée';
  m.querySelector('p').textContent=v.payment==='wave'?'Le vendeur va vérifier votre paiement Wave puis vous appeler.':'Le vendeur vous appellera. Vous paierez à la livraison.';scrollTo(0,0)};
-</script></body></html>
+</script><script src="moderne.js"></script>
+</body></html>
