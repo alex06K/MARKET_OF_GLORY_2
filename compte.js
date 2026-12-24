@@ -11,7 +11,10 @@ document.head.insertAdjacentHTML('beforeend',`<style>.actions{display:flex;gap:1
 const el=id=>document.getElementById(id);
 function formulaire(neuf){
  d.innerHTML=`<form><h3>${neuf?'Créer un compte':'Connexion'}</h3>${neuf?'<input name="name" placeholder="Nom complet" required><input name="phone" type="tel" placeholder="Téléphone" required>':''}<input name="email" type="email" placeholder="E-mail" required><input name="password" type="password" placeholder="Mot de passe (8 caractères min.)" minlength="8" required><p role="status"></p><button class="go">${neuf?'Créer mon compte':'Se connecter'}</button><button type="button">${neuf?'J’ai déjà un compte':'Créer un compte'}</button><button type="button">Fermer</button></form>`;
- const f=d.firstChild,[,bascule,fermer]=f.querySelectorAll('button');bascule.onclick=()=>formulaire(!neuf);fermer.onclick=()=>d.close();
+ const f=d.firstChild,[,bascule,fermer]=f.querySelectorAll('button');
+ if(!neuf){const o=document.createElement('button');o.type='button';o.textContent='Mot de passe oublié ?';fermer.before(o);
+  o.onclick=async()=>{const m=f.querySelector('[role=status]'),email=f.elements.email.value.trim();if(!email)return m.textContent='Saisissez d’abord votre e-mail.';
+   const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:new URL('compte.html',location.href).href});m.textContent=error?'Envoi impossible pour le moment. Réessayez plus tard.':'Si un compte existe, un lien vient d’être envoyé à cette adresse.'}}bascule.onclick=()=>formulaire(!neuf);fermer.onclick=()=>d.close();
  f.onsubmit=async e=>{e.preventDefault();const {email,password,name,phone}=Object.fromEntries(new FormData(f));
   const {data,error}=neuf?await db.auth.signUp({email,password,options:{data:{name,phone},emailRedirectTo:location.href.split('#')[0]}}):await db.auth.signInWithPassword({email,password});
   const msg=f.querySelector('[role=status]');
@@ -22,11 +25,11 @@ async function espace(){
  d.innerHTML='<div><h3></h3><ul></ul></div>';const box=d.firstChild;box.firstChild.textContent='Bonjour '+(p?.name||user.email);
  (o||[]).forEach(c=>{const li=document.createElement('li');li.textContent=`Commande n°${c.id} · ${fcfa(c.total)} · ${c.status}`;box.children[1].append(li)});
  const ajouter=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;box.append(b)};
- ajouter('Suivre mes commandes',()=>location.href='mes-commandes.html');
+ ajouter('Suivre mes commandes',()=>location.href='compte.html');
  if(p?.role==='admin')ajouter('Espace admin',()=>location.href='admin.html');
  ajouter('Se déconnecter',async()=>{await db.auth.signOut();d.close()});ajouter('Fermer',()=>d.close())
 }
-btn.onclick=async()=>{user?await espace():formulaire(false);d.showModal()};
+btn.onclick=()=>{if(user)return location.href='compte.html';formulaire(false);d.showModal()};
 db.auth.onAuthStateChange((_,s)=>{user=s?.user||null;
  setTimeout(async()=>{perso=user?(await db.from('client_discounts').select().eq('user_id',user.id).maybeSingle()).data?.percent||0:0;remises()});btn.textContent=user?'Mon compte':'Se connecter';
  if(user){el('buyerName').value||=user.user_metadata.name||'';el('buyerPhone').value||=user.user_metadata.phone||''}});
@@ -41,5 +44,5 @@ window.sendWhatsApp=async function(){
  envoi=true;const {data,error}=await db.rpc('place_order',{p_items:Object.entries(cart).map(([id,q])=>({id:+id,q})),p_name:name,p_phone:phone,p_area:area,p_note:note});envoi=false;
  if(error){console.error(error);return toast('Commande non envoyée, réessayez')}
  cart={};updateCart();closeCart();el('buyerNote').value='';
- d.innerHTML='<div><h3></h3><p>Le vendeur vous appellera pour la confirmer.</p>'+(user?'<a href="mes-commandes.html">Suivre ma commande</a>':'<p>Créez un compte avant votre prochaine commande pour la suivre en ligne.</p>')+'<button class="go">Fermer</button></div>';d.querySelector('h3').textContent='Merci ! Commande n°'+data+' enregistrée';d.querySelector('button').onclick=()=>d.close();d.showModal()};
+ d.innerHTML='<div><h3></h3><p>Le vendeur vous appellera pour la confirmer.</p>'+(user?'<a href="compte.html">Suivre ma commande</a>':'<p>Créez un compte avant votre prochaine commande pour la suivre en ligne.</p>')+'<button class="go">Fermer</button></div>';d.querySelector('h3').textContent='Merci ! Commande n°'+data+' enregistrée';d.querySelector('button').onclick=()=>d.close();d.showModal()};
 })();

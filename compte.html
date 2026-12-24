@@ -1,0 +1,51 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mon compte · Market of Glory</title>
+<link rel="icon" href="assets/logo-mark.png"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box;margin:0}body{font:15px/1.6 "DM Sans",system-ui;background:#f5f4ef;color:#1e2523;min-height:100vh}[hidden]{display:none!important}a{text-decoration:none}h1,h2{font-family:"Playfair Display",serif}a{color:#c4522b}
+.o{background:#fff;border:1px solid #e5e4de;border-radius:18px;padding:22px;margin:18px 0}.top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.steps{display:flex;list-style:none;padding:0;margin:22px 0}.steps li{flex:1;text-align:center;font-size:12px;color:#8a908d;position:relative}.steps li::before{content:"";display:block;width:18px;height:18px;border-radius:50%;background:#ddd;margin:0 auto 8px;position:relative;z-index:1}
+.steps li+li::after{content:"";position:absolute;top:8px;right:50%;width:100%;height:3px;background:#ddd}.steps .ok{color:#1e2523;font-weight:700}.steps .ok::before,.steps .ok::after{background:#e76f44}.steps small{display:block;font-weight:400}
+button{font:inherit;padding:9px 16px;border-radius:10px;border:1px solid #ddd;background:#fff;cursor:pointer;margin:12px 8px 0 0}.annule{color:#b42318;font-weight:700;margin:14px 0}
+.hero{background:radial-gradient(90% 120% at 80% 0,#35403c,#15201d 60%);color:#fff;padding:24px 20px 80px}.hero>div,main{max-width:860px;margin:auto}.hero a{color:#b9c1bd}
+.id{display:flex;gap:18px;align-items:center;margin-top:28px}.av{width:68px;height:68px;border-radius:50%;background:#e76f44;display:grid;place-items:center;font:700 28px "Playfair Display",serif;flex:none}
+main{padding:0 16px 60px;margin-top:-44px}nav{display:flex;gap:6px;background:#fff;padding:8px;border-radius:18px;box-shadow:0 12px 30px #15201d1f;overflow-x:auto}nav button{flex:1;margin:0;border:0;white-space:nowrap}nav .on{background:#15201d;color:#fff}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}.stats .o{margin:18px 0 0}.stats b{display:block;font-size:26px}
+form{display:grid;gap:12px}input{font:inherit;padding:13px;border-radius:12px;border:1px solid #ddd;width:100%}input:focus{outline:2px solid #e76f44}.go{background:#e76f44;border-color:#e76f44;color:#fff;margin:0}section{animation:in .4s}@keyframes in{from{opacity:0;translate:0 12px}}
+</style></head><body>
+<div class="hero"><div><a href="index.html">← Retour à la boutique</a><div class="id"><div class="av" id="av">?</div><div><h1 id="nom">Mon compte</h1><p id="mail"></p></div></div></div></div>
+<main><nav id="nav" hidden><button data-t="apercu">Aperçu</button><button data-t="commandes">Mes commandes</button><button data-t="profil">Profil</button><button data-t="securite">Sécurité</button><button id="out">Déconnexion</button></nav><p id="msg" role="status" class="o" hidden></p>
+<section data-s="apercu"><div class="stats" id="stats"></div><div class="o" id="dernier"></div></section>
+<section data-s="commandes" hidden><p id="info">Chargement…</p><div id="liste"></div></section>
+<section data-s="profil" hidden><form id="profil" class="o"><h2>Mes informations</h2><input name="name" placeholder="Nom complet" autocomplete="name" required><input name="phone" type="tel" placeholder="Téléphone" autocomplete="tel" required><button class="go">Enregistrer</button></form></section>
+<section data-s="securite" hidden><form id="mdp" class="o"><h2>Changer mon mot de passe</h2><input name="ancien" id="ancien" type="password" placeholder="Mot de passe actuel" autocomplete="current-password" required><input name="neuf" type="password" placeholder="Nouveau mot de passe (8 caractères min.)" minlength="8" autocomplete="new-password" required><input name="bis" type="password" placeholder="Confirmer le nouveau mot de passe" minlength="8" autocomplete="new-password" required><button class="go">Mettre à jour</button></form></section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script>
+<script>
+let recup=location.hash.includes('type=recovery');
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY),$=i=>document.getElementById(i),E=['nouvelle','confirmée','en préparation','en livraison','livrée'],N=['Reçue','Confirmée','Préparation','En livraison','Livrée'];
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),F=n=>Number(n).toLocaleString('fr-FR')+' FCFA',J=d=>new Date(d).toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+let cmd=[],moi;
+const say=t=>{$('msg').textContent=t;$('msg').hidden=!t};
+function onglet(t){document.querySelectorAll('[data-s]').forEach(x=>x.hidden=x.dataset.s!==t);document.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x.dataset.t===t));say('')}
+function nouveau(){recup=true;onglet('securite');$('ancien').hidden=true;$('ancien').required=false;say('Choisissez votre nouveau mot de passe.')}
+db.auth.onAuthStateChange(e=>{if(e==='PASSWORD_RECOVERY')setTimeout(nouveau)});
+async function demarrer(){const {data:{user}}=await db.auth.getUser();moi=user;
+ if(!user){onglet('commandes');$('info').textContent=location.hash.includes('error')?'Ce lien a expiré. Demandez-en un nouveau depuis la boutique.':'Connectez-vous depuis la boutique pour accéder à votre compte.';return}
+ $('nav').hidden=false;const {data:p}=await db.from('profiles').select().eq('id',user.id).single(),n=p?.name||user.email;
+ $('nom').textContent=n;$('av').textContent=n[0].toUpperCase();$('mail').textContent=user.email;const f=$('profil').elements;f.name.value=p?.name||'';f.phone.value=p?.phone||'';
+ await charger();if(recup)nouveau();else onglet('apercu');setInterval(charger,30000)}
+function apercu(){const l=cmd.filter(o=>o.status==='livrée'),c=cmd.filter(o=>!['livrée','annulée'].includes(o.status));
+ $('stats').innerHTML=[['Commandes',cmd.length],['En cours',c.length],['Livrées',l.length],['Total des achats',F(l.reduce((a,o)=>a+o.total,0))]].map(([a,b])=>`<div class="o">${a}<b>${b}</b></div>`).join('');
+ const d=cmd[0];$('dernier').innerHTML=d?`<h2>Dernière commande</h2><p>n°${d.id} · ${J(d.created_at)} · ${F(d.total)} · <b>${esc(d.status)}</b></p><button data-t="commandes">Voir le suivi</button>`:'<h2>Bienvenue</h2><p>Vous n’avez pas encore de commande.</p><a href="index.html">Découvrir la boutique →</a>'}
+$('profil').onsubmit=async e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target)),{error}=await db.from('profiles').update(v).eq('id',moi.id);if(error)return say('Enregistrement impossible.');await db.auth.updateUser({data:v});$('nom').textContent=v.name;say('Informations enregistrées.')};
+$('mdp').onsubmit=async e=>{e.preventDefault();const {ancien,neuf,bis}=Object.fromEntries(new FormData(e.target));if(neuf!==bis)return say('Les deux mots de passe sont différents.');
+ if(!recup){const {error}=await db.auth.signInWithPassword({email:moi.email,password:ancien});if(error)return say('Mot de passe actuel incorrect.')}
+ const {error}=await db.auth.updateUser({password:neuf});if(error)return say(error.message);recup=false;$('ancien').hidden=false;$('ancien').required=true;e.target.reset();say('Mot de passe mis à jour.')};
+$('out').onclick=async()=>{await db.auth.signOut();location.href='index.html'};
+async function charger(){const user=moi;
+ const {data,error}=await db.from('orders').select().eq('user_id',user.id).order('id',{ascending:false});if(error)return $('info').textContent='Impossible de charger vos commandes.';cmd=data;apercu();
+ const livre=data.filter(o=>o.status==='livrée');$('info').textContent=data.length?`${data.length} commande(s) · ${livre.length} livrée(s) · ${F(livre.reduce((a,o)=>a+o.total,0))} d’achats livrés`:'Vous n’avez pas encore de commande.';
+ $('liste').innerHTML=data.map(o=>`<article class="o"><div class="top"><h2>Commande n°${o.id}</h2><span>${J(o.created_at)} · <b>${F(o.total)}</b></span></div>${o.status==='annulée'?'<p class="annule">Commande annulée</p>':`<ol class="steps">${E.map((e,i)=>`<li class="${i<=E.indexOf(o.status)?'ok':''}">${N[i]}<small>${o.history?.[e]?J(o.history[e]):''}</small></li>`).join('')}</ol>`}${o.items.map(i=>`<p>${+i.q} × ${esc(i.name)}${i.price?' · '+F(i.q*i.price):' · prix à confirmer'}</p>`).join('')}<button data-re="${o.id}">Commander à nouveau</button>${o.status==='nouvelle'?`<button data-no="${o.id}">Annuler</button>`:''}</article>`).join('')}
+document.onclick=async e=>{const {re,no,t}=e.target.dataset;if(t)onglet(t);
+ if(re){const o=cmd.find(x=>x.id==re);localStorage.setItem('mog-cart',JSON.stringify(Object.fromEntries(o.items.map(i=>[i.id,i.q]))));location.href='index.html'}
+ if(no&&confirm('Annuler cette commande ?')){const {error}=await db.rpc('cancel_order',{p_id:+no});if(error)alert('Annulation impossible : la commande est peut-être déjà confirmée.');charger()}};
+demarrer();
+</script></body></html>
