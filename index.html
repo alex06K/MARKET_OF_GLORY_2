@@ -143,8 +143,28 @@ button,.primary{font-size:14px!important;letter-spacing:.01em}
 .primary{padding:12px 26px!important;border-radius:99px!important}.go{border-radius:99px!important;box-shadow:0 6px 16px #e76f4433}
 .chip{padding:8px 16px!important}.add.plus{width:42px!important;height:42px!important;border-radius:50%!important;font-size:20px!important}
 @media(max-device-width:600px){dialog,.drawer,.toast{zoom:1.45}.fiche{zoom:.93}}
+
+/* En-tête : icône panier et disposition mobile */
+.actions{align-items:center;flex:none}.actions .cartbtn{white-space:nowrap}.menu{white-space:nowrap}
+.cartbtn.panier{position:relative;justify-content:center;align-items:center;width:44px;height:44px;padding:0!important;border-radius:50%!important;flex:none}
+.cartbtn.panier svg{width:22px;height:22px}
+.cartbtn.panier b{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;padding:0 5px;border-radius:20px;background:#e76f44;color:#fff;font:700 11px/20px "DM Sans",sans-serif;text-align:center}
+.bar{top:var(--entete,96px)}
+@media(max-width:1000px){
+header .wrap.nav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;height:auto;gap:8px;padding-top:10px;padding-bottom:0}
+header .wrap .menu{display:flex;order:3;width:100%;justify-content:space-between;gap:6px;font-size:14px;border-top:1px solid var(--line)}
+header .wrap .menu a{padding:10px 2px}}
+@media(max-device-width:600px){
+header .wrap.nav{padding:20px 28px 0;row-gap:16px}
+header .brand{font-size:38px;gap:12px;white-space:nowrap;line-height:1.2}header .brand img,header.scrolled .brand img{display:block;height:68px}
+header .actions{gap:16px}
+header .actions .cartbtn{height:76px;font-size:28px!important;padding:0 30px!important}
+header .actions .cartbtn.panier{width:76px;padding:0!important}
+header .cartbtn.panier svg{width:38px;height:38px}
+header .cartbtn.panier b{min-width:34px;height:34px;font-size:20px;line-height:34px;top:-8px;right:-8px}
+header .wrap .menu{font-size:29px}header .wrap .menu a{padding:18px 4px}}
 </style></head><body>
-<header><div class="wrap nav"><a class="brand" href="#"><img src="assets/logo-mark.png" alt="" width="40" height="54"><span>MARKET <em>OF GLORY</em></span></a><nav class="menu"><a href="#">Accueil</a><a href="#boutique">La boutique</a><a href="#engagements">Nos engagements</a></nav><button class="cartbtn" onclick="openCart()">Mon panier <b id="count">0</b></button></div></header>
+<header><div class="wrap nav"><a class="brand" href="#"><img src="assets/logo-mark.png" alt="" width="40" height="54"><span>MARKET <em>OF GLORY</em></span></a><nav class="menu"><a href="#">Accueil</a><a href="#boutique">La boutique</a><a href="#engagements">Nos engagements</a></nav><button class="cartbtn panier" onclick="openCart()" aria-label="Mon panier" title="Mon panier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h18l-1.8 9.2a2 2 0 0 1-2 1.8H6.8a2 2 0 0 1-2-1.8L3 9Z"/><path d="m8 9 3-5M16 9l-3-5M9 13v3M12 13v3M15 13v3"/></svg><b id="count">0</b></button></div></header>
 <section class="hero"><div class="wrap"><div class="copy"><h1>Le style qui vous distingue.</h1><p>Chaussures, montres, parfums, sacs et mode. Choisissez vos articles et commandez directement en ligne.</p><a class="primary" href="#boutique">Voir la collection</a></div><div class="vitrine"><a class="arch" href="#boutique" onclick="setCategory('Parfums & Beauté')"><img src="assets/article_018.jpeg" alt=""><span>Parfums</span></a><a class="arch" href="#boutique" onclick="setCategory('Montres')"><img src="assets/article_034.jpeg" alt=""><span>Montres</span></a><a class="arch" href="#boutique" onclick="setCategory('Chaussures')"><img src="assets/article_052.jpeg" alt=""><span>Chaussures</span></a></div></div></section>
 <div class="bar" id="boutique"><div class="wrap"><nav class="filters" id="filters" aria-label="Catégories"></nav><input type="search" class="search" id="search" aria-label="Rechercher" placeholder="Rechercher un article" oninput="renderProducts()"></div></div>
 <main class="wrap"><p class="result" id="resultCount" aria-live="polite"></p><div id="list"></div>
@@ -207,6 +227,7 @@ new ResizeObserver(()=>document.querySelector('.bar').style.top=entete.offsetHei
 addEventListener('scroll',surScroll,{passive:true});surScroll();
 renderFilters();renderProducts();updateCart();
 </script>
+<script>new ResizeObserver(([e])=>document.documentElement.style.setProperty('--entete',e.target.offsetHeight+'px')).observe(document.querySelector('header'))</script>
 <script src="compte.js"></script>
 <script src="moderne.js"></script>
 </body></html>
